@@ -8,13 +8,13 @@ Step 6: evaluate a trained run.
 The test set picks no model and no setting. It is only looked at once the choice is made,
 so the number we report is honest. That is why --final is required for it.
 """
+
 import argparse
 import csv
 import json
 from pathlib import Path
 
 import numpy as np
-
 from wlasl_metrics import (
     accuracy_by_group,
     per_class_accuracy,
@@ -26,7 +26,6 @@ from wlasl_metrics import (
 def predict(run_dir, processed, split, ckpt="best.pt"):
     """Run a checkpoint on a split. Returns (logits, labels, checkpoint, video_ids)."""
     import torch
-
     from wlasl_dataset import SignDataset
     from wlasl_models import build_model
 
@@ -52,13 +51,19 @@ def gloss_names(processed):
         p = Path(processed) / f"{s}.npz"
         if p.exists():
             d = np.load(p, allow_pickle=True)
-            names.update({int(l): str(g) for l, g in zip(d["labels"], d["glosses"])})
+            names.update(
+                {
+                    int(label): str(gloss)
+                    for label, gloss in zip(d["labels"], d["glosses"], strict=True)
+                }
+            )
     return names
 
 
 def plot_curves(run_dir):
     """loss and accuracy per epoch from history.csv -> curves.png. Returns the best-epoch row."""
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -89,21 +94,31 @@ def evaluate(run_dir, processed, split, ckpt="best.pt", meta=None):
     names = gloss_names(processed)
     per = per_class_accuracy(y, pred)
     res = {
-        "run": str(run_dir), "model": ck["model"], "split": split, "epoch_of_checkpoint": ck["epoch"],
-        "clips": len(y), "classes_in_split": len(per),
-        "top1": float((pred == y).mean()), "top5": topk_accuracy(logits, y, 5),
+        "run": str(run_dir),
+        "model": ck["model"],
+        "split": split,
+        "epoch_of_checkpoint": ck["epoch"],
+        "clips": len(y),
+        "classes_in_split": len(per),
+        "top1": float((pred == y).mean()),
+        "top5": topk_accuracy(logits, y, 5),
         "macro_acc": float(np.mean([a for a, _ in per.values()])),
     }
     ranked = sorted(per.items(), key=lambda kv: (kv[1][0], -kv[1][1]))
     res["worst_classes"] = [(names.get(c, c), round(a, 2), n) for c, (a, n) in ranked[:10]]
     res["best_classes"] = [(names.get(c, c), round(a, 2), n) for c, (a, n) in ranked[::-1][:10]]
-    res["top_confusions"] = [(names.get(t, t), names.get(p, p), n) for (t, p), n in top_confusions(y, pred, 10)]
+    res["top_confusions"] = [
+        (names.get(t, t), names.get(p, p), n) for (t, p), n in top_confusions(y, pred, 10)
+    ]
     if meta:  # accuracy per video source, needs the metadata csv (it has the 'source' column)
         import pandas as pd
+
         src = pd.read_csv(meta, dtype={"video_id": str}).set_index("video_id")["source"]
         groups = [src.get(str(v), "?") for v in video_ids]
         by = accuracy_by_group(groups, y, pred)
-        res["by_source"] = sorted(((g, n, round(a, 3)) for g, (n, a) in by.items()), key=lambda t: -t[1])
+        res["by_source"] = sorted(
+            ((g, n, round(a, 3)) for g, (n, a) in by.items()), key=lambda t: -t[1]
+        )
     return res
 
 
@@ -112,22 +127,36 @@ def main():
     ap.add_argument("--run", required=True, help="folder with best.pt, e.g. runs/gru")
     ap.add_argument("--processed", default="processed")
     ap.add_argument("--split", default="val", choices=["val", "test"])
-    ap.add_argument("--ckpt", default="best.pt", help="checkpoint file inside --run (final.pt for the final model)")
-    ap.add_argument("--meta", default=None, help="metadata csv (e.g. checked100/wlasl100_ok.csv): adds accuracy per video source")
+    ap.add_argument(
+        "--ckpt",
+        default="best.pt",
+        help="checkpoint file inside --run (final.pt for the final model)",
+    )
+    ap.add_argument(
+        "--meta",
+        default=None,
+        help="metadata csv (e.g. checked100/wlasl100_ok.csv): adds accuracy per video source",
+    )
     ap.add_argument("--final", action="store_true", help="required to look at the test set")
     args = ap.parse_args()
     if args.split == "test" and not args.final:
-        raise SystemExit("The test set is only for the final comparison. Add --final when you are sure.")
+        raise SystemExit(
+            "The test set is only for the final comparison. Add --final when you are sure."
+        )
 
     res = evaluate(args.run, args.processed, args.split, args.ckpt, args.meta)
-    print(f"{res['model']} on {res['split']}: {res['clips']} clips, {res['classes_in_split']} classes "
-          f"(checkpoint from epoch {res['epoch_of_checkpoint']})")
+    print(
+        f"{res['model']} on {res['split']}: {res['clips']} clips, {res['classes_in_split']} classes "
+        f"(checkpoint from epoch {res['epoch_of_checkpoint']})"
+    )
     print(f"  top-1 accuracy      {res['top1']:.3f}")
     print(f"  top-5 accuracy      {res['top5']:.3f}")
     print(f"  per-class average   {res['macro_acc']:.3f}   (every word counts the same)")
     # rough 95% interval of top-1 because the set is small
     se = (res["top1"] * (1 - res["top1"]) / res["clips"]) ** 0.5
-    print(f"  top-1 uncertainty   about +/- {1.96 * se:.3f} (the set has only {res['clips']} clips)")
+    print(
+        f"  top-1 uncertainty   about +/- {1.96 * se:.3f} (the set has only {res['clips']} clips)"
+    )
     print("  hardest words (word, accuracy, clips):", res["worst_classes"])
     print("  easiest words:", res["best_classes"])
     print("  most common mistakes (true -> predicted, count):")
@@ -141,8 +170,10 @@ def main():
 
     if args.split == "val" and args.ckpt == "best.pt":
         best = plot_curves(args.run)
-        print(f"\nbest epoch {int(best['epoch'])}: train accuracy {best['train_acc']:.3f} (with augmentation, "
-              f"so it is lower than on clean data) vs val accuracy {best['val_acc']:.3f}")
+        print(
+            f"\nbest epoch {int(best['epoch'])}: train accuracy {best['train_acc']:.3f} (with augmentation, "
+            f"so it is lower than on clean data) vs val accuracy {best['val_acc']:.3f}"
+        )
         print(f"curves saved: {Path(args.run) / 'curves.png'}")
     suffix = "" if args.ckpt == "best.pt" else "_" + Path(args.ckpt).stem
     out = Path(args.run) / f"eval_{args.split}{suffix}.json"

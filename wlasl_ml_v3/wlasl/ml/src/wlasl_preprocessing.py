@@ -25,6 +25,7 @@ Usage (inside the .venv):
   python wlasl_preprocessing.py --stats                 # only print statistics, saves nothing
   python wlasl_preprocessing.py --max_len 96            # build processed/{train,val,test}.npz
 """
+
 import argparse
 import json
 from pathlib import Path
@@ -37,10 +38,10 @@ LH = slice(132, 195)
 RH = slice(195, 258)
 
 POSE_KEEP = [0, 9, 10, 11, 12, 13, 14, 15, 16]
-L_SH, R_SH = 11, 12                      # shoulder indices in the full 33-point pose
-N_FEATURES = len(POSE_KEEP) * 2 + 21 * 2 * 2 + 2   # 104
+L_SH, R_SH = 11, 12  # shoulder indices in the full 33-point pose
+N_FEATURES = len(POSE_KEEP) * 2 + 21 * 2 * 2 + 2  # 104
 
-PREPROCESS_VERSION = 1   # bump it whenever trimming/normalisation changes the features
+PREPROCESS_VERSION = 1  # bump it whenever trimming/normalisation changes the features
 DEFAULT_MARGIN = 3
 DEFAULT_MIN_LEN = 8
 
@@ -60,7 +61,7 @@ def trim(x, margin=DEFAULT_MARGIN):
     idx = np.flatnonzero(on)
     if len(idx) == 0:
         return None
-    return x[max(0, idx[0] - margin): idx[-1] + margin + 1]
+    return x[max(0, idx[0] - margin) : idx[-1] + margin + 1]
 
 
 def normalize(x):
@@ -74,16 +75,24 @@ def normalize(x):
     vidx = np.flatnonzero(valid)
     nearest = vidx[np.abs(vidx[None, :] - np.arange(len(x))[:, None]).argmin(1)]
     pose = pose[nearest]
-    center = (pose[:, L_SH] + pose[:, R_SH]) / 2                      # (T, 2)
+    center = (pose[:, L_SH] + pose[:, R_SH]) / 2  # (T, 2)
     scale = max(float(np.median(width[valid])), 1e-3)
 
     pose_n = (pose[:, POSE_KEEP] - center[:, None]) / scale
-    lh_n = (lh - center[:, None]) / scale * lh_on[:, None, None]      # missing hand stays 0
+    lh_n = (lh - center[:, None]) / scale * lh_on[:, None, None]  # missing hand stays 0
     rh_n = (rh - center[:, None]) / scale * rh_on[:, None, None]
 
     T = len(x)
-    feats = np.concatenate([pose_n.reshape(T, -1), lh_n.reshape(T, -1), rh_n.reshape(T, -1),
-                            lh_on[:, None], rh_on[:, None]], axis=1)
+    feats = np.concatenate(
+        [
+            pose_n.reshape(T, -1),
+            lh_n.reshape(T, -1),
+            rh_n.reshape(T, -1),
+            lh_on[:, None],
+            rh_on[:, None],
+        ],
+        axis=1,
+    )
     return feats.astype(np.float32)
 
 
@@ -127,8 +136,14 @@ def clip_to_model_input(raw, max_len, margin=DEFAULT_MARGIN, min_len=DEFAULT_MIN
 
 def preprocess_config(max_len, margin=DEFAULT_MARGIN, min_len=DEFAULT_MIN_LEN):
     """Everything that defines the preprocessing; saved next to the data and inside the model file."""
-    return {"version": PREPROCESS_VERSION, "max_len": int(max_len), "margin": int(margin),
-            "min_len": int(min_len), "n_features": N_FEATURES, "pose_keep": list(POSE_KEEP)}
+    return {
+        "version": PREPROCESS_VERSION,
+        "max_len": int(max_len),
+        "margin": int(margin),
+        "min_len": int(min_len),
+        "n_features": N_FEATURES,
+        "pose_keep": list(POSE_KEEP),
+    }
 
 
 def load_table(meta_csv, kp_dir):
@@ -149,7 +164,9 @@ def main():
     ap.add_argument("--kp_dir", default="kp2000")
     ap.add_argument("--out_dir", default="processed")
     ap.add_argument("--max_len", type=int, default=96)
-    ap.add_argument("--margin", type=int, default=DEFAULT_MARGIN, help="frames kept around the signing part")
+    ap.add_argument(
+        "--margin", type=int, default=DEFAULT_MARGIN, help="frames kept around the signing part"
+    )
     ap.add_argument("--min_len", type=int, default=DEFAULT_MIN_LEN)
     ap.add_argument("--stats", action="store_true", help="print statistics only, save nothing")
     args = ap.parse_args()
@@ -172,10 +189,14 @@ def main():
     print(f"trimmed length  mean {lens.mean():.1f}   min {lens.min()}   max {lens.max()}")
     print("percentiles:", {q: int(np.percentile(lens, q)) for q in (50, 90, 95, 99)})
     over = int((lens > args.max_len).sum())
-    print(f"clips longer than max_len={args.max_len}: {over} ({100 * over / len(lens):.1f}%)  -> resampled")
+    print(
+        f"clips longer than max_len={args.max_len}: {over} ({100 * over / len(lens):.1f}%)  -> resampled"
+    )
     allf = np.concatenate(feats)
-    print(f"features: {N_FEATURES}   NaN: {int(np.isnan(allf).any())}   "
-          f"value range (hands/pose, flags excluded): {allf[:, :102].min():.2f} .. {allf[:, :102].max():.2f}")
+    print(
+        f"features: {N_FEATURES}   NaN: {int(np.isnan(allf).any())}   "
+        f"value range (hands/pose, flags excluded): {allf[:, :102].min():.2f} .. {allf[:, :102].max():.2f}"
+    )
     print("per split:", df.split.value_counts().to_dict())
 
     if args.stats:
@@ -192,12 +213,18 @@ def main():
         L = np.zeros(len(idx), np.int64)
         for k, i in enumerate(idx):
             X[k], L[k] = fix_length(feats[i], args.max_len)
-        np.savez_compressed(out / f"{s}.npz", X=X, lengths=L,
-                            labels=df.label.values[idx].astype(np.int64),
-                            video_ids=df.video_id.values[idx], glosses=df.gloss.values[idx])
+        np.savez_compressed(
+            out / f"{s}.npz",
+            X=X,
+            lengths=L,
+            labels=df.label.values[idx].astype(np.int64),
+            video_ids=df.video_id.values[idx],
+            glosses=df.gloss.values[idx],
+        )
         print(f"{s}: saved {X.shape} -> {out / (s + '.npz')}")
-    (out / "config.json").write_text(json.dumps(
-        preprocess_config(args.max_len, args.margin, args.min_len), indent=2))
+    (out / "config.json").write_text(
+        json.dumps(preprocess_config(args.max_len, args.margin, args.min_len), indent=2)
+    )
 
 
 if __name__ == "__main__":

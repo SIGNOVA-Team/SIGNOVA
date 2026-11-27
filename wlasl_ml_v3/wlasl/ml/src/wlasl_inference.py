@@ -24,6 +24,7 @@ The preprocessing is NOT re-implemented here: it is preprocessing.clip_to_model_
 function family that built the training arrays, and the model file stores the preprocessing
 definition it was trained with (checked when the model is loaded).
 """
+
 import sys
 from pathlib import Path
 
@@ -34,10 +35,12 @@ SRC = Path(__file__).resolve().parent
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-import wlasl_preprocessing as pp
+import wlasl_preprocessing as pp  # noqa: E402
 
 ARTIFACTS = SRC.parent / "artifacts"
-MODEL_CANDIDATES = [ARTIFACTS / name / "final.pt" for name in ("wlasl2000", "wlasl1000", "wlasl300", "wlasl100")]
+MODEL_CANDIDATES = [
+    ARTIFACTS / name / "final.pt" for name in ("wlasl2000", "wlasl1000", "wlasl300", "wlasl100")
+]
 LANGUAGE = "ASL"
 LOW_HAND_FRAC = 0.2
 
@@ -55,7 +58,9 @@ def default_model_path():
     for path in MODEL_CANDIDATES:
         if path.exists():
             return path
-    raise FileNotFoundError(f"no final.pt found in {ARTIFACTS}/<wlasl100|wlasl300|wlasl1000|wlasl2000>/")
+    raise FileNotFoundError(
+        f"no final.pt found in {ARTIFACTS}/<wlasl100|wlasl300|wlasl1000|wlasl2000>/"
+    )
 
 
 def parse_bbox(text):
@@ -93,18 +98,37 @@ def build_result(logits, names, top_k=5, **extra):
     e = np.exp(logits - logits.max())
     p = e / e.sum()
     order = np.argsort(-p)[: max(1, min(int(top_k), len(p)))]
-    top = [{"gloss": names.get(int(i), str(int(i))), "label": int(i), "confidence": round(float(p[i]), 4)}
-           for i in order]
-    result = {"status": "ok", "language": LANGUAGE, "text": top[0]["gloss"], "confidence": top[0]["confidence"],
-              "top_k": top, "warnings": []}
+    top = [
+        {
+            "gloss": names.get(int(i), str(int(i))),
+            "label": int(i),
+            "confidence": round(float(p[i]), 4),
+        }
+        for i in order
+    ]
+    result = {
+        "status": "ok",
+        "language": LANGUAGE,
+        "text": top[0]["gloss"],
+        "confidence": top[0]["confidence"],
+        "top_k": top,
+        "warnings": [],
+    }
     result.update(extra)
     return result
 
 
 def error_result(code, **extra):
-    result = {"status": "error", "language": LANGUAGE, "error_code": code,
-              "message": ERROR_MESSAGES.get(code, str(code)), "text": None, "confidence": 0.0,
-              "top_k": [], "warnings": []}
+    result = {
+        "status": "error",
+        "language": LANGUAGE,
+        "error_code": code,
+        "message": ERROR_MESSAGES.get(code, str(code)),
+        "text": None,
+        "confidence": 0.0,
+        "top_k": [],
+        "warnings": [],
+    }
     result.update(extra)
     return result
 
@@ -115,18 +139,23 @@ class WLASLPredictor:
 
     def __init__(self, model_path=None, device="cpu"):
         import torch
-
         from wlasl_models import build_model
 
         path = Path(model_path) if model_path else default_model_path()
         ck = torch.load(path, map_location=device, weights_only=True)
         pre = ck.get("preprocess") or pp.preprocess_config(ck["max_len"])
-        if list(pre.get("pose_keep", pp.POSE_KEEP)) != list(pp.POSE_KEEP) \
-                or int(pre.get("n_features", pp.N_FEATURES)) != pp.N_FEATURES:
-            raise ValueError("the model was trained with a different feature layout than wlasl_preprocessing.py")
+        if (
+            list(pre.get("pose_keep", pp.POSE_KEEP)) != list(pp.POSE_KEEP)
+            or int(pre.get("n_features", pp.N_FEATURES)) != pp.N_FEATURES
+        ):
+            raise ValueError(
+                "the model was trained with a different feature layout than wlasl_preprocessing.py"
+            )
         if int(pre.get("version", pp.PREPROCESS_VERSION)) != pp.PREPROCESS_VERSION:
-            raise ValueError("the model was trained with another preprocessing version; "
-                             "use the matching code version or retrain")
+            raise ValueError(
+                "the model was trained with another preprocessing version; "
+                "use the matching code version or retrain"
+            )
         self.max_len = int(pre["max_len"])
         self.margin = int(pre.get("margin", pp.DEFAULT_MARGIN))
         self.min_len = int(pre.get("min_len", pp.DEFAULT_MIN_LEN))
@@ -150,8 +179,14 @@ class WLASLPredictor:
         torch = self._torch
         with torch.no_grad():
             logits = self.model(torch.from_numpy(x)[None].to(self.device), torch.tensor([length]))
-        return build_result(logits[0].cpu().numpy(), self.names, top_k, n_frames_used=int(length),
-                            dataset=self.dataset, **extra)
+        return build_result(
+            logits[0].cpu().numpy(),
+            self.names,
+            top_k,
+            n_frames_used=int(length),
+            dataset=self.dataset,
+            **extra,
+        )
 
     def predict_video(self, video_path, top_k=5, bbox=None):
         video_path = Path(video_path)
@@ -162,9 +197,13 @@ class WLASLPredictor:
             raw, hand_frac = keypoints_from_video(video_path, bbox)
         except ValueError as e:
             return error_result("unreadable_video", message=str(e), bbox=list(bbox))
-        result = self.predict_keypoints(raw, top_k, hand_frac=round(float(hand_frac), 3), bbox=list(bbox))
+        result = self.predict_keypoints(
+            raw, top_k, hand_frac=round(float(hand_frac), 3), bbox=list(bbox)
+        )
         if result["status"] == "ok" and hand_frac < LOW_HAND_FRAC:
-            result["warnings"].append("few frames with a detected hand; is the signer inside the crop?")
+            result["warnings"].append(
+                "few frames with a detected hand; is the signer inside the crop?"
+            )
         return result
 
 

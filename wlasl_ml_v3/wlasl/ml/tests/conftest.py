@@ -1,4 +1,5 @@
 """Lets the tests import the modules in ../src (they are plain scripts, not a package)."""
+
 import sys
 from pathlib import Path
 

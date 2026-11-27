@@ -8,6 +8,7 @@ Step 5: training loop.
 The model is picked by the best VALIDATION accuracy (early stopping). The test set is NOT used
 here; it is evaluated once, at the end, in step 6.
 """
+
 import argparse
 import csv
 import json
@@ -18,7 +19,6 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
-
 from wlasl_dataset import AugConfig, make_loaders
 from wlasl_models import DEFAULT_LAYERS, build_model, count_params
 
@@ -69,11 +69,23 @@ def main():
     ap.add_argument("--layers", type=int, default=None, help="default: 1 for gru, 3 for cnn")
     ap.add_argument("--dropout", type=float, default=0.3)
     ap.add_argument("--label_smoothing", type=float, default=0.1)
-    ap.add_argument("--patience", type=int, default=15, help="stop after this many epochs without a better val accuracy")
-    ap.add_argument("--mirror_p", type=float, default=0.0, help="probability of the left/right flip augmentation")
+    ap.add_argument(
+        "--patience",
+        type=int,
+        default=15,
+        help="stop after this many epochs without a better val accuracy",
+    )
+    ap.add_argument(
+        "--mirror_p",
+        type=float,
+        default=0.0,
+        help="probability of the left/right flip augmentation",
+    )
     ap.add_argument("--no_aug", action="store_true", help="train without augmentation")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--smoke", action="store_true", help="2 epochs x 3 batches, only to check that it runs")
+    ap.add_argument(
+        "--smoke", action="store_true", help="2 epochs x 3 batches, only to check that it runs"
+    )
     args = ap.parse_args()
     if args.layers is None:
         args.layers = DEFAULT_LAYERS.get(args.model, 1)
@@ -87,38 +99,70 @@ def main():
 
     set_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    aug = (AugConfig(p_time=0, p_affine=0, noise=0, p_hand_drop=0, mirror_p=0)
-           if args.no_aug else AugConfig(mirror_p=args.mirror_p))
+    aug = (
+        AugConfig(p_time=0, p_affine=0, noise=0, p_hand_drop=0, mirror_p=0)
+        if args.no_aug
+        else AugConfig(mirror_p=args.mirror_p)
+    )
     loaders, n_classes = make_loaders(args.processed, args.batch_size, aug=aug, seed=args.seed)
     n_features = loaders["train"].dataset.X.shape[2]
 
-    cfg = {"n_features": n_features, "n_classes": n_classes, "hidden": args.hidden,
-               "layers": args.layers, "dropout": args.dropout}
+    cfg = {
+        "n_features": n_features,
+        "n_classes": n_classes,
+        "hidden": args.hidden,
+        "layers": args.layers,
+        "dropout": args.dropout,
+    }
     model = build_model(args.model, **cfg).to(device)
     loss_fn = nn.CrossEntropyLoss(label_smoothing=args.label_smoothing)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
 
     print(f"model: {args.model} | parameters: {count_params(model):,} | device: {device}")
-    print(f"train {len(loaders['train'].dataset)} | val {len(loaders['val'].dataset)} | classes {n_classes}"
-          f" | augmentation: {'off' if args.no_aug else 'on'} | mirror_p {args.mirror_p}")
+    print(
+        f"train {len(loaders['train'].dataset)} | val {len(loaders['val'].dataset)} | classes {n_classes}"
+        f" | augmentation: {'off' if args.no_aug else 'on'} | mirror_p {args.mirror_p}"
+    )
 
     history, best_acc, best_loss, best_epoch, bad = [], -1.0, 1e9, 0, 0
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
         tr_loss, tr_acc, _ = run_epoch(model, loaders["train"], loss_fn, device, opt, max_batches)
-        va_loss, va_acc, va_top5 = run_epoch(model, loaders["val"], loss_fn, device, None, max_batches)
+        va_loss, va_acc, va_top5 = run_epoch(
+            model, loaders["val"], loss_fn, device, None, max_batches
+        )
         sched.step()
-        history.append({"epoch": epoch, "train_loss": tr_loss, "train_acc": tr_acc, "val_loss": va_loss,
-                            "val_acc": va_acc, "val_top5": va_top5, "lr": opt.param_groups[0]["lr"]})
-        print(f"epoch {epoch:3d}/{args.epochs} | train loss {tr_loss:.3f} acc {tr_acc:.3f}"
-              f" | val loss {va_loss:.3f} acc {va_acc:.3f} top5 {va_top5:.3f}"
-              f" | {time.time() - t0:.1f}s", flush=True)
+        history.append(
+            {
+                "epoch": epoch,
+                "train_loss": tr_loss,
+                "train_acc": tr_acc,
+                "val_loss": va_loss,
+                "val_acc": va_acc,
+                "val_top5": va_top5,
+                "lr": opt.param_groups[0]["lr"],
+            }
+        )
+        print(
+            f"epoch {epoch:3d}/{args.epochs} | train loss {tr_loss:.3f} acc {tr_acc:.3f}"
+            f" | val loss {va_loss:.3f} acc {va_acc:.3f} top5 {va_top5:.3f}"
+            f" | {time.time() - t0:.1f}s",
+            flush=True,
+        )
 
         if va_acc > best_acc or (va_acc == best_acc and va_loss < best_loss):
             best_acc, best_loss, best_epoch, bad = va_acc, va_loss, epoch, 0
-            torch.save({"model": args.model, "config": cfg, "state_dict": model.state_dict(),
-                        "epoch": epoch, "val_acc": va_acc}, out / "best.pt")
+            torch.save(
+                {
+                    "model": args.model,
+                    "config": cfg,
+                    "state_dict": model.state_dict(),
+                    "epoch": epoch,
+                    "val_acc": va_acc,
+                },
+                out / "best.pt",
+            )
         else:
             bad += 1
             if bad >= args.patience:

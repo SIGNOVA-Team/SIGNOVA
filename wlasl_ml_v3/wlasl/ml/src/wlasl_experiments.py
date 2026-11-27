@@ -11,6 +11,7 @@ Step 7: compare the models fairly.  One training run on a 170-clip validation se
 Runs are saved in runs/exp/<setting>_s<seed>/ (with log.txt); tables in results/.
 Finished runs are skipped, so you can stop it and start it again.
 """
+
 import argparse
 import csv
 import subprocess  # nosec B404
@@ -47,8 +48,17 @@ def run_all(names, seeds, root, processed, train_script):
             print(f"[{i}/{len(jobs)}] {n} seed {s}: already done", flush=True)
             continue
         out.mkdir(parents=True, exist_ok=True)
-        cmd = [sys.executable, train_script, *CONFIGS[n], "--seed", str(s), "--out", str(out),
-               "--processed", processed]
+        cmd = [
+            sys.executable,
+            train_script,
+            *CONFIGS[n],
+            "--seed",
+            str(s),
+            "--out",
+            str(out),
+            "--processed",
+            processed,
+        ]
         t0 = time.time()
         with open(out / "log.txt", "w") as log:
             code = subprocess.run(cmd, check=False, stdout=log, stderr=subprocess.STDOUT).returncode  # nosec B603
@@ -56,8 +66,11 @@ def run_all(names, seeds, root, processed, train_script):
             print(f"[{i}/{len(jobs)}] {n} seed {s}: FAILED, see {out / 'log.txt'}", flush=True)
             continue
         b = best_row(out)
-        print(f"[{i}/{len(jobs)}] {n} seed {s}: val top-1 {b['val_acc']:.3f} "
-              f"(best epoch {int(b['epoch'])}, {time.time() - t0:.0f}s)", flush=True)
+        print(
+            f"[{i}/{len(jobs)}] {n} seed {s}: val top-1 {b['val_acc']:.3f} "
+            f"(best epoch {int(b['epoch'])}, {time.time() - t0:.0f}s)",
+            flush=True,
+        )
 
 
 def collect_val(names, seeds, root):
@@ -67,21 +80,38 @@ def collect_val(names, seeds, root):
             out = Path(root) / f"{n}_s{s}"
             if (out / "history.csv").exists():
                 b = best_row(out)
-                rows.append({"setting": n, "seed": s, "best_epoch": int(b["epoch"]), "top1": b["val_acc"],
-                                 "top5": b["val_top5"], "train_acc": b["train_acc"]})
+                rows.append(
+                    {
+                        "setting": n,
+                        "seed": s,
+                        "best_epoch": int(b["epoch"]),
+                        "top1": b["val_acc"],
+                        "top5": b["val_top5"],
+                        "train_acc": b["train_acc"],
+                    }
+                )
     return rows
 
 
 def collect_test(names, seeds, root, processed):
     from wlasl_evaluate import evaluate
+
     rows = []
     for n in names:
         for s in seeds:
             out = Path(root) / f"{n}_s{s}"
             if (out / "best.pt").exists():
                 r = evaluate(str(out), processed, "test")
-                rows.append({"setting": n, "seed": s, "best_epoch": r["epoch_of_checkpoint"], "top1": r["top1"],
-                                 "top5": r["top5"], "per_class": r["macro_acc"]})
+                rows.append(
+                    {
+                        "setting": n,
+                        "seed": s,
+                        "best_epoch": r["epoch_of_checkpoint"],
+                        "top1": r["top1"],
+                        "top5": r["top5"],
+                        "per_class": r["macro_acc"],
+                    }
+                )
     return rows
 
 
@@ -90,9 +120,17 @@ def summarize(rows):
     for n in dict.fromkeys(r["setting"] for r in rows):
         v = np.array([r["top1"] for r in rows if r["setting"] == n])
         v5 = np.array([r["top5"] for r in rows if r["setting"] == n])
-        table.append({"setting": n, "runs": len(v), "top1_mean": v.mean(),
-                          "top1_std": v.std(ddof=1) if len(v) > 1 else 0.0,
-                          "top1_min": v.min(), "top1_max": v.max(), "top5_mean": v5.mean()})
+        table.append(
+            {
+                "setting": n,
+                "runs": len(v),
+                "top1_mean": v.mean(),
+                "top1_std": v.std(ddof=1) if len(v) > 1 else 0.0,
+                "top1_min": v.min(),
+                "top1_max": v.max(),
+                "top5_mean": v5.mean(),
+            }
+        )
     return sorted(table, key=lambda t: -t["top1_mean"])
 
 
@@ -102,15 +140,21 @@ def save_csv(rows, path):
         with open(path, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
-            w.writerows({k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()} for r in rows)
+            w.writerows(
+                {k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()} for r in rows
+            )
 
 
 def show(table, title):
     print(f"\n{title}")
-    print(f"{'setting':14s} {'runs':>4s} {'top-1 mean':>11s} {'std':>6s} {'min':>6s} {'max':>6s} {'top-5 mean':>11s}")
+    print(
+        f"{'setting':14s} {'runs':>4s} {'top-1 mean':>11s} {'std':>6s} {'min':>6s} {'max':>6s} {'top-5 mean':>11s}"
+    )
     for t in table:
-        print(f"{t['setting']:14s} {t['runs']:4d} {t['top1_mean']:11.3f} {t['top1_std']:6.3f} "
-              f"{t['top1_min']:6.3f} {t['top1_max']:6.3f} {t['top5_mean']:11.3f}")
+        print(
+            f"{t['setting']:14s} {t['runs']:4d} {t['top1_mean']:11.3f} {t['top1_std']:6.3f} "
+            f"{t['top1_min']:6.3f} {t['top1_max']:6.3f} {t['top5_mean']:11.3f}"
+        )
 
 
 def main():
@@ -120,9 +164,13 @@ def main():
     ap.add_argument("--root", default="runs/exp")
     ap.add_argument("--processed", default="processed")
     ap.add_argument("--results", default="results")
-    ap.add_argument("--train_script", default=str(Path(__file__).resolve().with_name("wlasl_train.py")))
+    ap.add_argument(
+        "--train_script", default=str(Path(__file__).resolve().with_name("wlasl_train.py"))
+    )
     ap.add_argument("--summary_only", action="store_true")
-    ap.add_argument("--test", action="store_true", help="evaluate the finished runs on the TEST set")
+    ap.add_argument(
+        "--test", action="store_true", help="evaluate the finished runs on the TEST set"
+    )
     ap.add_argument("--final", action="store_true", help="required together with --test")
     args = ap.parse_args()
 
@@ -134,7 +182,9 @@ def main():
 
     if args.test:
         if not args.final:
-            raise SystemExit("The test set is only for the final comparison. Add --final when you are sure.")
+            raise SystemExit(
+                "The test set is only for the final comparison. Add --final when you are sure."
+            )
         rows = collect_test(names, seeds, args.root, args.processed)
         save_csv(rows, Path(args.results) / "test_runs.csv")
         table = summarize(rows)

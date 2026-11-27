@@ -1,4 +1,5 @@
 """Plain-numpy metrics (no PyTorch), so they are easy to test and reuse."""
+
 import numpy as np
 
 
@@ -18,7 +19,7 @@ def per_class_accuracy(y, pred):
 def top_confusions(y, pred, n=10):
     """The n most frequent mistakes as [((true, predicted), count), ...]."""
     pairs = {}
-    for t, p in zip(np.asarray(y), np.asarray(pred)):
+    for t, p in zip(np.asarray(y), np.asarray(pred), strict=False):
         if t != p:
             pairs[(int(t), int(p))] = pairs.get((int(t), int(p)), 0) + 1
     return sorted(pairs.items(), key=lambda kv: -kv[1])[:n]
@@ -27,5 +28,7 @@ def top_confusions(y, pred, n=10):
 def accuracy_by_group(groups, y, pred):
     """{group: (number of clips, accuracy)}, e.g. the group is the video source of every clip."""
     groups, y, pred = np.asarray(groups), np.asarray(y), np.asarray(pred)
-    return {str(g): (int((groups == g).sum()), float((y[groups == g] == pred[groups == g]).mean()))
-            for g in dict.fromkeys(groups.tolist())}
+    return {
+        str(g): (int((groups == g).sum()), float((y[groups == g] == pred[groups == g]).mean()))
+        for g in dict.fromkeys(groups.tolist())
+    }

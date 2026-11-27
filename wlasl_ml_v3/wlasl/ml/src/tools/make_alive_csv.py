@@ -7,6 +7,7 @@ A site counts as dead when none of its clips worked in the first run. Retrying t
     python make_alive_csv.py
     python make_alive_csv.py --csv checked2000/wlasl2000_ok.csv --log kp2000/keypoints_log.csv
 """
+
 import argparse
 from pathlib import Path
 from urllib.parse import urlparse
@@ -15,10 +16,17 @@ import pandas as pd
 
 ap = argparse.ArgumentParser()
 CSV_CANDIDATES = ("data/checked2000/wlasl2000_ok.csv", "checked2000/wlasl2000_ok.csv")
-ap.add_argument("--csv", default=next((c for c in CSV_CANDIDATES if Path(c).exists()), CSV_CANDIDATES[-1]))
+ap.add_argument(
+    "--csv", default=next((c for c in CSV_CANDIDATES if Path(c).exists()), CSV_CANDIDATES[-1])
+)
 ap.add_argument("--log", default="kp2000/keypoints_log.csv")
 ap.add_argument("--out", default=None, help="default: wlasl2000_alive.csv next to --csv")
-ap.add_argument("--min_rows", type=int, default=100, help="a site needs at least this many processed rows to be called dead")
+ap.add_argument(
+    "--min_rows",
+    type=int,
+    default=100,
+    help="a site needs at least this many processed rows to be called dead",
+)
 args = ap.parse_args()
 out = Path(args.out) if args.out else Path(args.csv).with_name("wlasl2000_alive.csv")
 
@@ -30,7 +38,9 @@ m["website"] = m[col].map(lambda u: urlparse(str(u)).netloc.replace("www.", ""))
 m["worked"] = m["status"].eq("ok")
 m["processed"] = m["status"].notna()
 
-by_site = m.groupby("website").agg(rows=("worked", "size"), worked=("worked", "sum"), processed=("processed", "sum"))
+by_site = m.groupby("website").agg(
+    rows=("worked", "size"), worked=("worked", "sum"), processed=("processed", "sum")
+)
 dead = by_site[(by_site["worked"] == 0) & (by_site["processed"] >= args.min_rows)].index.tolist()
 
 alive = meta[~m["website"].isin(dead).values]

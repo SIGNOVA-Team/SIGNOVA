@@ -7,6 +7,7 @@ Where do the failed downloads come from?  Reads only the metadata csv and the ex
 One row per website: how many clips it has, how many worked, and why the others failed.
 ConnectionError / timeouts are usually temporary (retry them); http_404 and html_page are dead links.
 """
+
 import argparse
 from pathlib import Path
 from urllib.parse import urlparse
@@ -15,7 +16,9 @@ import pandas as pd
 
 ap = argparse.ArgumentParser()
 CSV_CANDIDATES = ("data/checked2000/wlasl2000_ok.csv", "checked2000/wlasl2000_ok.csv")
-ap.add_argument("--csv", default=next((c for c in CSV_CANDIDATES if Path(c).exists()), CSV_CANDIDATES[-1]))
+ap.add_argument(
+    "--csv", default=next((c for c in CSV_CANDIDATES if Path(c).exists()), CSV_CANDIDATES[-1])
+)
 ap.add_argument("--log", default="kp2000/keypoints_log.csv")
 args = ap.parse_args()
 
@@ -36,6 +39,20 @@ print(table.sort_values("rows", ascending=False).to_string())
 
 total = m["result"].value_counts()
 print("\nall rows:", len(m), "| ok:", int(total.get("ok", 0)))
-temp = [k for k in total.index if k in ("ConnectionError", "ConnectTimeout", "ReadTimeout", "TimeoutExpired", "ChunkedEncodingError")]
+temp = [
+    k
+    for k in total.index
+    if k
+    in (
+        "ConnectionError",
+        "ConnectTimeout",
+        "ReadTimeout",
+        "TimeoutExpired",
+        "ChunkedEncodingError",
+    )
+]
 print("probably temporary (worth a retry):", int(sum(total[k] for k in temp)))
-print("dead links (404 or a web page instead of a video):", int(total.get("http_404", 0) + total.get("html_page", 0)))
+print(
+    "dead links (404 or a web page instead of a video):",
+    int(total.get("http_404", 0) + total.get("html_page", 0)),
+)

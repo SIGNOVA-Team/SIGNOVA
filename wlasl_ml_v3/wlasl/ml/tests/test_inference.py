@@ -3,12 +3,12 @@ Tests of the prediction API: the result format, the errors, that a model file lo
 answer twice, and that serving uses exactly the preprocessing that built the training data.
 Tests that need PyTorch or the real data/model are skipped when those are missing.
 """
+
 import json
 from pathlib import Path
 
 import numpy as np
 import pytest
-
 import wlasl_inference as inference
 import wlasl_preprocessing as pp
 
@@ -19,8 +19,8 @@ def fake_raw(frames=50, hands=(10, 30), seed=0):
     """Raw keypoints (frames, 258): shoulders in place, a right hand in the given frame range."""
     rng = np.random.default_rng(seed)
     x = np.zeros((frames, 258), np.float32)
-    x[:, 11 * 4:11 * 4 + 4] = [0.65, 0.5, 0, 1]
-    x[:, 12 * 4:12 * 4 + 4] = [0.35, 0.5, 0, 1]
+    x[:, 11 * 4 : 11 * 4 + 4] = [0.65, 0.5, 0, 1]
+    x[:, 12 * 4 : 12 * 4 + 4] = [0.35, 0.5, 0, 1]
     x[:, 0:2] = [0.5, 0.25]
     if hands:
         a, b = hands
@@ -38,7 +38,7 @@ def test_build_result_is_sorted_json_and_consistent():
     assert confs == sorted(confs, reverse=True) and r["confidence"] == confs[0]
     assert 0 < sum(confs) <= 1.0001
     assert r["n_frames_used"] == 40 and r["warnings"] == []
-    json.dumps(r)                                   # must be serialisable for the backend
+    json.dumps(r)  # must be serialisable for the backend
 
 
 def test_build_result_handles_unknown_labels_and_small_vocabularies():
@@ -83,7 +83,11 @@ def test_processed_arrays_equal_the_serving_path_on_real_data():
         if not f.exists():
             continue
         x, length, _ = pp.clip_to_model_input(
-            np.load(f), d["X"].shape[1], cfg.get("margin", pp.DEFAULT_MARGIN), cfg.get("min_len", pp.DEFAULT_MIN_LEN))
+            np.load(f),
+            d["X"].shape[1],
+            cfg.get("margin", pp.DEFAULT_MARGIN),
+            cfg.get("min_len", pp.DEFAULT_MIN_LEN),
+        )
         assert x is not None and length == d["lengths"][i] and np.array_equal(x, d["X"][i])
         checked += 1
     if checked == 0:
@@ -107,16 +111,32 @@ def test_bbox_helpers(tmp_path):
 # ------------------------------------------------- the model file (PyTorch)
 def save_tiny_model(path, pre=None, n_classes=6):
     import torch
-
     from wlasl_models import build_model
 
     torch.manual_seed(0)
-    cfg = {"n_features": pp.N_FEATURES, "n_classes": n_classes, "hidden": 32, "layers": 1, "dropout": 0.1}
+    cfg = {
+        "n_features": pp.N_FEATURES,
+        "n_classes": n_classes,
+        "hidden": 32,
+        "layers": 1,
+        "dropout": 0.1,
+    }
     model = build_model("transformer", **cfg)
-    torch.save({"model": "transformer", "config": cfg, "state_dict": model.state_dict(), "epoch": 1,
-                "max_len": 40, "label_names": {i: f"word{i}" for i in range(n_classes)},
-                "trained_on": "synthetic", "n_clips": 0, "dataset": "TEST",
-                "preprocess": pre or pp.preprocess_config(40)}, path)
+    torch.save(
+        {
+            "model": "transformer",
+            "config": cfg,
+            "state_dict": model.state_dict(),
+            "epoch": 1,
+            "max_len": 40,
+            "label_names": {i: f"word{i}" for i in range(n_classes)},
+            "trained_on": "synthetic",
+            "n_clips": 0,
+            "dataset": "TEST",
+            "preprocess": pre or pp.preprocess_config(40),
+        },
+        path,
+    )
 
 
 def test_predictor_loads_and_is_deterministic(tmp_path):

@@ -16,31 +16,31 @@ Usage:
 Self-test (inside the .venv):
     python wlasl_dataset.py
 """
+
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
-
 from wlasl_preprocessing import N_FEATURES, fix_length
 
-N_POINTS = 51                      # 9 pose + 21 left hand + 21 right hand
-POSE_SWAP = [0, 2, 1, 4, 3, 6, 5, 8, 7]   # left <-> right pose points
+N_POINTS = 51  # 9 pose + 21 left hand + 21 right hand
+POSE_SWAP = [0, 2, 1, 4, 3, 6, 5, 8, 7]  # left <-> right pose points
 
 
 @dataclass
 class AugConfig:
-    p_time: float = 0.5            # speed change
+    p_time: float = 0.5  # speed change
     speed_range: tuple = (0.8, 1.2)
-    p_affine: float = 0.8          # small rotation + scale + shift
+    p_affine: float = 0.8  # small rotation + scale + shift
     rot_deg: float = 10.0
     scale_range: tuple = (0.9, 1.1)
-    shift: float = 0.1             # in shoulder-widths
+    shift: float = 0.1  # in shoulder-widths
     noise: float = 0.01
-    p_hand_drop: float = 0.05      # per frame, per hand: pretend the hand was not detected
-    mirror_p: float = 0.0          # horizontal flip with hands swapped. OFF by default:
-                                   # most signers are right-handed, we test it in step 6.
+    p_hand_drop: float = 0.05  # per frame, per hand: pretend the hand was not detected
+    mirror_p: float = 0.0  # horizontal flip with hands swapped. OFF by default:
+    # most signers are right-handed, we test it in step 6.
 
 
 # ------------------------------------------------------------ augmentations
@@ -84,7 +84,7 @@ def affine(f, rng, cfg):
     R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]], np.float32)
     s = rng.uniform(*cfg.scale_range)
     t = rng.uniform(-cfg.shift, cfg.shift, size=2).astype(np.float32)
-    pts = (pts @ R.T) * s + t * mask            # zeros (missing) stay zeros
+    pts = (pts @ R.T) * s + t * mask  # zeros (missing) stay zeros
     out = f.copy()
     out[:, :102] = (pts * mask).reshape(T, -1)
     return out
@@ -144,7 +144,11 @@ class SignDataset(Dataset):
             x, L = fix_length(f, self.max_len)
         else:
             x = self.X[i]
-        return torch.from_numpy(np.ascontiguousarray(x)), torch.tensor(L), torch.tensor(int(self.labels[i]))
+        return (
+            torch.from_numpy(np.ascontiguousarray(x)),
+            torch.tensor(L),
+            torch.tensor(int(self.labels[i])),
+        )
 
 
 def make_loaders(processed_dir="processed", batch_size=32, aug=None, seed=0, num_workers=0):
@@ -155,8 +159,13 @@ def make_loaders(processed_dir="processed", batch_size=32, aug=None, seed=0, num
             continue
         ds = SignDataset(s, processed_dir, augment_data=(s == "train"), cfg=aug, seed=seed)
         n_classes = max(n_classes, int(ds.labels.max()) + 1)
-        loaders[s] = DataLoader(ds, batch_size=batch_size, shuffle=(s == "train"),
-                                num_workers=num_workers, drop_last=False)
+        loaders[s] = DataLoader(
+            ds,
+            batch_size=batch_size,
+            shuffle=(s == "train"),
+            num_workers=num_workers,
+            drop_last=False,
+        )
     return loaders, n_classes
 
 
@@ -196,7 +205,7 @@ if __name__ == "__main__":
     ds = loaders["train"].dataset
     rng = np.random.default_rng(0)
     for i in range(min(50, len(ds))):
-        f = ds.X[i, :ds.lengths[i]]
+        f = ds.X[i, : ds.lengths[i]]
         if not np.array_equal(mirror(mirror(f)), f):
             raise AssertionError("mirror twice must give the original")
         _check_invariant(f)
