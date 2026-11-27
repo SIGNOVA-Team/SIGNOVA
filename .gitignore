@@ -229,3 +229,4 @@ data/raw_p2_metadata/
 *.tar.gz
 *.zip
 *.npy
+wlasl_ml_v3/wlasl/ml/artifacts/wlasl2000/final.pt
