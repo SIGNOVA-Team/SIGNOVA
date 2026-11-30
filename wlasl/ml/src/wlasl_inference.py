@@ -28,7 +28,6 @@ definition it was trained with (checked when the model is loaded).
 import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 SRC = Path(__file__).resolve().parent
@@ -72,6 +71,8 @@ def parse_bbox(text):
 
 def default_bbox(video):
     """Centre crop with the shape of a typical training crop (width about 0.9 x height)."""
+    import cv2
+
     cap = cv2.VideoCapture(str(video))
     w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     cap.release()
