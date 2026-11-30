@@ -71,12 +71,12 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["tests", "karsl/tests", "karsl/ml/tests", "isharah500/tests", "ml/sign_language/tests"]
-pythonpath = [".", "karsl", "karsl/ml", "isharah500", "isharah500/src", "ml", "ml/sign_language"]
+testpaths = ["tests", "karsl/tests", "karsl/ml/tests", "isharah500/tests", "ml/sign_language/tests", "wlasl/ml/tests"]
+pythonpath = [".", "karsl", "karsl/ml", "isharah500", "isharah500/src", "ml", "ml/sign_language", "wlasl", "wlasl/ml", "wlasl/ml/src"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = "-v --strict-markers"
+addopts = "-v --strict-markers --import-mode=importlib"
 
 [tool.bandit]
 exclude_dirs = ["tests", "karsl/tests", ".pytest_cache", ".git"]

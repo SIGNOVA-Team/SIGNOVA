@@ -1,0 +1,17 @@
+# generated data and runs: rebuilt by the commands in README.md
+kp*/
+processed*/
+runs/
+final_model*/
+debug_yt/
+results_tmp/
+*.npy
+*.npz
+*.mp4
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# keep the small result tables and the saved models
+!results*/
+!artifacts/**/final.pt
