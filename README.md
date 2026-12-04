@@ -1,198 +1,266 @@
 # SIGNOVA — Sign Language & Multimodal Assistive Communication
 
 [![CI/CD Pipeline](https://github.com/SIGNOVA-Team/SIGNOVA/actions/workflows/ci.yml/badge.svg)](https://github.com/SIGNOVA-Team/SIGNOVA/actions/workflows/ci.yml)
-[![CI - Test Suite](https://img.shields.io/badge/tests-8%20passed-brightgreen.svg)](tests/)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/tests-126%20passed-brightgreen.svg)](tests/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Security: Bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
 [![License: CC-BY-NC-4.0](https://img.shields.io/badge/License-CC--BY--NC--4.0-lightgrey.svg)](LICENSE)
 
-> **SIGNOVA** is an assistive communication system bridging sign language, speech, and text for Egyptian Arabic and English users.
-> **Mission Principle:** *Egypt-First*. Egyptian Sign Language (ESL) and Egyptian Arabic are the primary communication pair. ASL and English are secondary tracks.
+> **SIGNOVA** bridges Arabic & American Sign Language and spoken language through Computer Vision, Deep Learning, and NLP — making assistive communication accessible for Arabic-speaking deaf and hard-of-hearing communities.
 
 ---
 
-## 1. Project Overview & Boundaries
+## What is SIGNOVA?
 
-SIGNOVA is designed as an assistive communication prototype connecting sign language, speech, and text.
-- **In Scope:** Reproducible isolated-sign baselines, validated data pipelines, calibrated uncertainty handling, and continuous sign language research benchmarks.
-- **Out of Scope (v0.1):** Claiming interpreter-level reliability, full continuous translation without validated continuous models, and relabeling Gulf/Saudi sign language as Egyptian Sign Language.
+SIGNOVA is an end-to-end research platform for sign language recognition and translation. It takes a live video stream or a recorded video clip, extracts hand and body landmarks, runs a trained deep learning model to decode sign language, and outputs natural spoken Arabic (or English) text.
 
-### Dataset Architecture & Priority Tiers:
-- **Core Continuous (Active) — Isharah-500:** Primary Arabic Sign Language (ArSL) continuous sentence dataset (7,500 samples, 15 signers, MediaPipe tracked hand keypoints, SI & US splits) — *Actively supersedes deprecated provisional P0 Mendeley dataset*.
-- **Core Isolated Benchmark — KArSL-502:** Primary Arabic Sign Language (ArSL) 500-class isolated-sign benchmark (75,095 PASS samples across 500 classes, 3-fold signer-independent splits, [KArSL documentation](karsl/README.md)).
-- **Core Isolated Baseline — WLASL2000:** Primary ASL isolated-sign baseline (13,785 verified accessible videos, 2,000 glosses, 34.3% broken URLs purged, [WLASL documentation](wlasl/README.md)).
-- **Continuous ASL Reference — How2Sign:** Multimodal continuous instructional ASL benchmark (35,263 continuous sentences, ~80 hours, [How2Sign documentation](docs/dataset_card_how2sign.md)).
-- **Continuous ArSL Reference — ArabSign:** Continuous sentence reference (9,335 samples, 50 sentences, zero-leakage signer-independent split, [ArabSign documentation](docs/dataset_card_arabsign.md)).
-- **Legacy Provisional P0 — Mendeley ESL (Deprecated):** Deprecated due to limited sample volume (540 isolated clips, 54 classes) and insufficient scale for deep learning; replaced by large-scale continuous and isolated Arabic datasets (Isharah-500 & KArSL-502).
+```
+📷 Camera / Video
+       │
+       ▼
+🖐️  Computer Vision   →  MediaPipe hand & body landmark extraction
+       │                  (126-D keypoints per frame)
+       ▼
+🧠  ML Recognition    →  BiLSTM / BiGRU + CTC decoder
+       │                  (ArabSign · Isharah-500 · How2Sign · KArSL-502)
+       ▼
+📝  NLP Translation   →  Gloss → Spoken Modern Standard Arabic + English
+       │                  (fuzzy match · Seq2Seq prompting)
+       ▼
+🔊  Output            →  Text display · Text-to-Speech · REST API
+```
 
 ---
 
-## 2. P2 Datasets Workstream (How2Sign & ArabSign)
+## The 4 ML Tracks at a Glance
 
-This repository includes the complete quality control, canonical schemas, split manifests, and automated test suite for both **Priority 2 (P2)** continuous datasets:
-
-### Summary Table
-
-| Metric | P2 — How2Sign | P2 — ArabSign |
-| :--- | :--- | :--- |
-| **Language** | American Sign Language (ASL) | Arabic Sign Language (ArSL - Saudi / Pan-Arab) |
-| **Type** | Continuous Instructional Sentences | Continuous Sentences (Repetitions) |
-| **Total Samples** | 35,263 continuous sentences | 9,335 samples |
-| **Signers** | 11 fluent deaf signers | 6 male deaf signers (21–30 years) |
-| **Duration** | $\approx 80$ hours | 10 hours, 13 minutes |
-| **Modalities** | RGB Front/Side, Depth, OpenPose 2D/3D, Text | RGB Color, Depth, 25 Kinect V2 3D Skeletons |
-| **Official Splits** | Train: 31,165 \| Val: 1,741 \| Test: 2,357 | 6-fold signer-dependent splits |
-| **Zero-Leakage Split** | Documented signer overlap (topic-split) | **Train: 6,323 (S01–04) \| Val: 1,500 (S05) \| Test: 1,512 (S06)** |
-| **Documentation** | [Dataset Card](docs/dataset_card_how2sign.md) | [Dataset Card](docs/dataset_card_arabsign.md) |
+| Track | Dataset | Sign Language | Task | Model | Size |
+|:------|:--------|:-------------|:-----|:------|:-----|
+| **1** | [ArabSign](https://hamzah-luqman.github.io/ArabSign/) | Arabic (ArSL) | Continuous recognition + NLP | BiLSTM + CTC | 9,335 samples · 50 sentences |
+| **2** | [Isharah-500](isharah500/) | Arabic (ArSL) | Continuous, signer-independent | BiGRU + CTC | 7,500 samples · 15 signers |
+| **3** | [How2Sign](https://how2sign.github.io/) | American (ASL) | Continuous multimodal benchmark | BiLSTM + CTC | 35,263 sentences · 56 hours |
+| **4** | [KArSL-502](karsl/) | Arabic (ArSL) | Isolated word recognition | 1D CNN + BiGRU | 75,095 samples · 502 classes |
 
 > [!WARNING]
-> **CRITICAL LINGUISTIC RULE:**
-> ArabSign was recorded at KFUPM (Saudi Arabia) and represents Saudi/Pan-Arab Sign Language (ArSL). **It must never be relabeled as Egyptian Sign Language (ESL)** or mixed into ESL isolated training data. Refer to [ADR-001](docs/decisions/ADR_001_p2_datasets_evaluation.md) for full policy details.
+> **ADR-001 — Linguistic Separation Rule:** ArabSign, Isharah-500, and KArSL-502 represent Arabic Sign Language and must **never** be relabeled or confused with Egyptian Sign Language (ESL). Each track has its own vocabulary, tokenizer, loss function, and evaluation. See [`docs/decisions/ADR_001_p2_datasets_evaluation.md`](docs/decisions/ADR_001_p2_datasets_evaluation.md).
 
 ---
 
-## 3. Repository Structure
+## Repository Structure
 
 ```
 SIGNOVA/
-├── README.md                                # Project documentation & guide
-├── data/
-│   ├── README.md                            # Complete data guide and governance rules
-│   ├── arabsign/                            # Continuous Arabic Sign Language (ArSL)
-│   │   ├── README.md                        # ArabSign guide, metrics, and splits
+│
+├── 📄 README.md                        ← You are here
+├── 📄 pyproject.toml                   ← Ruff · Pytest · Bandit config
+├── 📄 requirements.txt                 ← Core runtime deps (pandas, numpy)
+├── 📄 requirements-dev.txt             ← Dev/CI deps (pytest, ruff, bandit)
+│
+├── 📁 ml/sign_language/                ← Track 1 & 3: ArabSign + How2Sign
+│   ├── src/
+│   │   ├── model.py                    ← ContinuousSignBiLSTM architecture
+│   │   ├── train.py                    ← CTC training loop
+│   │   ├── inference.py                ← predict() + predict_video() API
+│   │   ├── cv_interface.py             ← Live webcam streaming buffer
+│   │   ├── nlp_interface.py            ← Gloss → Arabic/English translator
+│   │   ├── dataset.py                  ← PyTorch dataset loader
+│   │   ├── preprocessing.py            ← Keypoint normalization & vocab
+│   │   ├── evaluate.py                 ← WER · CER · Token Accuracy
+│   │   └── video_extractor.py          ← MediaPipe landmark extractor
+│   ├── artifacts/
+│   │   ├── arabsign/best_model.pth     ← Trained ArabSign weights
+│   │   └── how2sign/best_model.pth     ← Trained How2Sign weights
+│   ├── configs/config.yaml             ← Hyperparameters
+│   ├── notebooks/                      ← Training & inspection notebooks
+│   ├── tests/                          ← 18 unit & integration tests
+│   └── README.md
+│
+├── 📁 isharah500/                      ← Track 2: Signer-Independent ArSL
+│   ├── src/                            ← BiGRU+CTC · hand-centric features
+│   ├── notebooks/                      ← Training · eval · error analysis
+│   ├── reports/                        ← SI benchmark · blank calibration
+│   ├── tests/                          ← 70+ unit tests
+│   └── README.md
+│
+├── 📁 karsl/                           ← Track 4: 502-class isolated ArSL
+│   ├── ml/
+│   │   ├── src/preprocessing.py        ← 32×150 pose+hand features
+│   │   ├── artifacts/
+│   │   │   ├── cnn/best_cnn_502_pass_v1.pt   ← Trained CNN weights
+│   │   │   └── gru/best_gru_502_pass_v1.pt   ← Trained GRU weights
+│   │   ├── integration/
+│   │   │   ├── karsl_cv_adapter.py     ← CV → feature extraction bridge
+│   │   │   └── research_preview.py     ← Backend integration stub
+│   │   ├── training/                   ← Reproducible training scripts
+│   │   ├── tests/                      ← 10 unit & release tests
+│   │   └── README.md
+│   ├── data/                           ← KArSL metadata, splits, QC
+│   ├── scripts/                        ← Dataset validation pipeline
+│   ├── tests/                          ← Dataset integrity tests
+│   └── README.md
+│
+├── 📁 wlasl/                           ← WLASL-2000 ASL baseline (reference)
+│   ├── data/                           ← Splits & metadata
+│   ├── docs/
+│   └── README.md
+│
+├── 📁 data/                            ← Canonical dataset metadata & CSVs
+│   ├── arabsign/
 │   │   ├── metadata/
-│   │   │   ├── arabsign_canonical_metadata.csv  # 9,335 canonical ArabSign records
-│   │   │   └── arabsign_sentences_mapping.csv   # 50 ArSL gloss & standard Arabic sentences
-│   │   ├── splits/
-│   │   │   ├── arabsign_split_manifest_signer_independent.csv  # Zero-leakage benchmark
-│   │   │   └── arabsign_split_manifest_signer_dependent.csv    # 6-fold signer splits
-│   │   └── raw/                             # Ground truth text & original author splits
-│   │       ├── groundTruth.txt
-│   │       └── author_splits/
-│   ├── how2sign/                            # Continuous American Sign Language (ASL)
-│   │   ├── README.md                        # How2Sign guide, metrics, and splits
-│   │   ├── metadata/
-│   │   │   └── how2sign_canonical_metadata.csv  # 35,263 canonical How2Sign records
-│   │   ├── splits/
-│   │   │   └── how2sign_split_manifest.csv      # Train/Val/Test official partition
-│   │   └── raw/                             # Official text & re-aligned annotations
-│   │       ├── how2sign_train.csv
-│   │       ├── how2sign_val.csv
-│   │       ├── how2sign_test.csv
-│   │       └── how2sign_realigned_*.csv
-│   └── reports/                             # Cross-dataset registers & QC
-│       ├── README.md                        # Data reports & sources guide
-│       ├── dataset_sources.csv              # Source register (URLs, licenses, approvals)
-│       ├── download_manifest.csv            # Modality sizes, direct links & access gates
-│       ├── qc_flags_p2.csv                  # Machine-readable QC flags table
-│       └── qc_report_p2.md                  # Comprehensive P2 QC & linguistic audit
-├── docs/
-│   ├── dataset_card_how2sign.md             # Standard dataset card for How2Sign
-│   ├── dataset_card_arabsign.md             # Standard dataset card for ArabSign
+│   │   │   ├── arabsign_canonical_metadata.csv   ← 9,335 records
+│   │   │   └── arabsign_sentences_mapping.csv    ← 50 gloss→Arabic mappings
+│   │   └── splits/                     ← Signer-independent train/val/test
+│   ├── how2sign/
+│   │   ├── metadata/                   ← 35,263 sentence records
+│   │   └── splits/
+│   └── reports/                        ← Download manifests · QC reports
+│
+├── 📁 docs/                            ← Integration guides & decisions
+│   ├── CV_INTEGRATION_GUIDE.md         ← For the Computer Vision sub-team
+│   ├── NLP_INTEGRATION_GUIDE.md        ← For the NLP sub-team
+│   ├── dataset_card_arabsign.md        ← ArabSign dataset card
+│   ├── dataset_card_how2sign.md        ← How2Sign dataset card
+│   ├── ML_CLOUD_LINKS_AND_STREAMING.md ← Cloud training guide (Colab/Kaggle)
 │   └── decisions/
-│       └── ADR_001_p2_datasets_evaluation.md# Architecture Decision Record for P2
-├── isharah500/                               # Isharah-500 Core Continuous Arabic Sign Language Module
-│   ├── README.md                            # Isharah-500 overview, extraction, and benchmarks
-│   ├── DATA_HANDOFF.md                      # Comprehensive handoff documentation for ML team
-│   ├── metadata/                            # Signer-Independent (SI) & Unseen-Sentence (US) splits
-│   ├── reports/                             # Detection quality and review required reports
-│   ├── src/                                 # Extraction, tracking, and ML Dataset loader (isharah_dataset.py)
-│   ├── notebooks/                           # Exploration & visualization notebooks
-│   └── tests/                               # Automated unit tests for tracking, validation & ML loader
-├── karsl/                                   # KArSL-502 dataset engineering & benchmarks
-│   ├── README.md                            # KArSL overview, QC, and keypoints benchmark
-│   ├── data/                                # Metadata, splits, and QC reports
-│   ├── docs/                                # KArSL dataset card and handoff
-│   ├── notebooks/                           # Verification notebooks (inventory, QC, keypoints)
-│   ├── scripts/                             # Validation scripts
-│   └── tests/                               # Automated integrity tests
-├── wlasl/                                   # WLASL-2000 dataset preprocessing & link checking
-│   ├── README.md                            # WLASL overview, link-check metrics, and usage
-│   ├── data/                                # Filtered splits, labels, and URL status
-│   ├── docs/                                # Detailed link verification report
-│   └── scripts/                             # Metadata cleaner, link checker & keypoints extractor
-├── scripts/
+│       └── ADR_001_p2_datasets_evaluation.md   ← Linguistic guardrails
+│
+├── 📁 notebooks/                       ← Root-level cloud training notebooks
+│   ├── cloud_ml_signova_colab.ipynb    ← ArabSign+How2Sign Colab notebook
+│   ├── cloud_ml_starter.ipynb          ← Quick-start cloud notebook
+│   └── train_isharah500_colab.ipynb    ← Isharah-500 Colab notebook
+│
+├── 📁 scripts/                         ← Automation & CI scripts
 │   ├── ci/
-│   │   └── check_project_quality.py         # Automated project quality, hygiene & ADR guardrails
-│   ├── data_pipeline/
-│   │   ├── download_p2_metadata.py          # Metadata & code downloader
-│   │   └── generate_canonical_p2_metadata.py# Canonical parser & split builder
-│   └── export_p2_summary.py                 # Summary statistics printer
-├── tests/
-│   └── test_p2_datasets.py                  # Automated test suite (schemas, zero leakage)
-├── .github/workflows/ci.yml                 # Production-grade GitHub Actions CI/CD Pipeline
-├── pyproject.toml                           # Modern project config (Ruff, Pytest, Bandit)
-├── requirements.txt                         # Runtime dependencies
-└── requirements-dev.txt                     # Development, QA & CI dependencies
+│   │   └── check_project_quality.py   ← 5-gate quality checker
+│   ├── data_pipeline/                  ← Metadata generation scripts
+│   └── export_p2_summary.py           ← Dataset stats exporter
+│
+├── 📁 tests/                           ← Root-level cross-dataset tests
+│   └── test_p2_datasets.py            ← Schema & integrity (7 tests)
+│
+└── 📁 .github/workflows/
+    ├── ci.yml                          ← Main CI: lint · security · tests
+    └── karsl-ml.yml                    ← KArSL smoke tests (isolated env)
 ```
 
 ---
 
-## 4. Quickstart, Quality Checks & ML Training
+## Quick Start
 
-### Prerequisites
-- Python 3.12+
+### 1. Clone & Install
+
 ```bash
+git clone https://github.com/SIGNOVA-Team/SIGNOVA.git
+cd SIGNOVA
+
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+# source .venv/bin/activate   # Linux / macOS
+
+pip install -r requirements.txt
 pip install -r requirements-dev.txt
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU-only
 ```
 
-### 1. Unified Automated Test Suite
-Run the unified test suite across all verified datasets (ArabSign, How2Sign, KArSL, and Isharah-500):
+### 2. Run All 126 Tests
+
 ```bash
 pytest
 ```
 
-### 2. Project Quality & Domain Guardrails Check
-Run the comprehensive quality gate (checks secrets, forbidden binary files, notebook JSON validity, ADR-001 linguistic rules):
+Runs all unit and integration tests across all 4 tracks in one command.
+
+### 3. Run Quality Gate (5/5 Checks)
+
 ```bash
 python scripts/ci/check_project_quality.py
 ```
 
-### 3. ML Ready: Loading Isharah-500 in PyTorch
-Use the built-in `IsharahDataset` loader which automatically resolves paths, handles missing hand detections (NaN interpolation / zero-filling), and filters out low-quality samples:
+Validates: secrets scan · git hygiene · notebook health · ADR-001 linguistic rules · core deliverables.
+
+### 4. Sign Language Video Inference (ArabSign → Arabic Text)
+
 ```python
-from isharah500.src.isharah_dataset import IsharahDataset, GlossVocabulary, collate_isharah_batch
-from torch.utils.data import DataLoader
+from ml.sign_language.src.inference import predict_video
 
-# Initialize vocabulary and dataset
-dataset = IsharahDataset(
-    metadata_csv="isharah500/metadata/isharah500_si_train.csv",
-    exclude_flagged=True,          # Filter out the 1,014 degraded samples
-    nan_strategy="interpolate",    # Interpolate missing hand keypoints over time
-)
+result = predict_video("path/to/sign_video.mp4", language="ar")
 
-loader = DataLoader(dataset, batch_size=16, shuffle=True, collate_fn=collate_isharah_batch)
+print("Glosses :", result["text"])
+print("Arabic  :", result["spoken_arabic"])
+print("English :", result["english_translation"])
+print("Confidence:", result["confidence"])
 ```
 
-### 4. Code Quality, Formatting & Security Audit
-Run Ruff linting, formatting check, and Bandit security scans:
-```bash
-# Code style and import sorting
-python -m ruff check .
+### 5. Live Webcam Streaming
 
-# Code formatting
-python -m ruff format --check .
+```python
+import cv2
+from ml.sign_language.src.cv_interface import RealtimeCVStreamProcessor
 
-# Security scan
-python -m bandit -r scripts karsl/scripts -c pyproject.toml
+processor = RealtimeCVStreamProcessor(language="ar", window_size=60, stride=15)
+cap = cv2.VideoCapture(0)
+
+while cap.isOpened():
+    ret, frame = cap.read()
+    if not ret:
+        break
+    prediction = processor.process_frame(frame)
+    if prediction:
+        print(f"[SIGNOVA] {prediction['spoken_arabic']}  ({prediction['confidence']:.2f})")
+    cv2.imshow("SIGNOVA Live", frame)
+    if cv2.waitKey(1) & 0xFF == ord("q"):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
 ```
 
-### 4. Displaying Dataset Summaries
-Print the verified dataset distributions and split metrics:
-```bash
-python scripts/export_p2_summary.py
-```
+### 6. KArSL-502 Isolated Sign Prediction
 
-### 5. Re-generating Canonical Metadata
-To re-process raw annotations into canonical manifests:
-```bash
-python scripts/data_pipeline/generate_canonical_p2_metadata.py
+```python
+from karsl.ml.scripts.signova_predict_502 import KArSL502Predictor
+import numpy as np
+
+predictor = KArSL502Predictor()
+# features: numpy array of shape (32, 150) — 32 frames × 150 pose+hand features
+features = np.zeros((32, 150), dtype=np.float32)
+result = predictor.predict(features)
+print(result["top_k"])   # top-3 Arabic sign labels with scores
 ```
 
 ---
 
-## 5. References & Citations
-- **How2Sign:** Amanda Duarte et al., *"How2Sign: A Large-scale Multimodal Dataset for Continuous American Sign Language"*, CVPR 2021.
-- **ArabSign:** Hamzah Luqman, *"ArabSign: A Multi-modality Dataset and Benchmark for Continuous Arabic Sign Language Recognition"*, IEEE FG 2023.
-- **SIGNOVA Execution Plan:** v1.1 Dataset & ML Execution Plan.
+## Integration Guides for Sub-Teams
+
+| Team | Guide | What it covers |
+|:-----|:------|:---------------|
+| **Computer Vision** | [`docs/CV_INTEGRATION_GUIDE.md`](docs/CV_INTEGRATION_GUIDE.md) | `RealtimeCVStreamProcessor` · `StreamingKeypointBuffer` · `extract_keypoints_from_video()` |
+| **NLP** | [`docs/NLP_INTEGRATION_GUIDE.md`](docs/NLP_INTEGRATION_GUIDE.md) | `GlossToTextTranslator` · fuzzy matching · LLM prompt generation |
+| **Cloud Training** | [`docs/ML_CLOUD_LINKS_AND_STREAMING.md`](docs/ML_CLOUD_LINKS_AND_STREAMING.md) | Google Colab / Kaggle setup · remote streaming strategy |
+| **Backend** | [`karsl/ml/integration/research_preview.py`](karsl/ml/integration/research_preview.py) | KArSL research candidate contract for backend integration |
+
+---
+
+## CI/CD Pipeline
+
+Every push to any branch runs the full automated pipeline:
+
+| Job | Tool | What it checks |
+|:----|:-----|:---------------|
+| 🎨 Lint & Formatting | Ruff | PEP8 · imports · style |
+| 🛡️ Security Audit | Bandit | Vulnerability scan |
+| 🔍 Domain Guardrails | Custom | ADR-001 · secrets · notebook JSON |
+| 🧪 Tests & Datasets | Pytest | 126 tests across all 4 tracks |
+| 🏁 CI Pipeline Gate | Aggregate | All 4 must pass |
+
+---
+
+## References
+
+- **ArabSign** — Hamzah Luqman, *"ArabSign: A Multi-modality Dataset and Benchmark for Continuous Arabic Sign Language Recognition"*, IEEE FG 2023. [[Website]](https://hamzah-luqman.github.io/ArabSign/)
+- **How2Sign** — Amanda Duarte et al., *"How2Sign: A Large-scale Multimodal Dataset for Continuous American Sign Language"*, CVPR 2021. [[Website]](https://how2sign.github.io/)
+- **Isharah-500** — SIGNOVA Continuous Sign Language Benchmark, 2026.
+- **KArSL** — Sidig et al., *"KArSL: Arabic Sign Language Dataset"*, ACM TALLIP 2021.
+- **WLASL** — Li et al., *"Word-level Deep Sign Language Recognition from Video"*, WACV 2020.

@@ -1,0 +1,13 @@
+# WLASL isolated sign recognition. Python 3.9 - 3.12 (mediapipe 0.10.21 has no wheels for 3.13).
+# Tested with Python 3.12.10 on Windows, CPU only.
+mediapipe==0.10.21
+numpy<2
+opencv-python==4.11.0.86
+pandas
+requests
+yt-dlp
+torch>=2.5
+matplotlib
+notebook
+pytest
+# Not a pip package: YouTube downloads also need the deno runtime (Windows: winget install DenoLand.Deno).

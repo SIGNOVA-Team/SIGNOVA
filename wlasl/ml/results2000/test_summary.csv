@@ -1,0 +1,2 @@
+setting,runs,top1_mean,top1_std,top1_min,top1_max,top5_mean
+transformer,3,0.2386,0.0007,0.2382,0.2394,0.4745
