@@ -29,7 +29,7 @@ module contains no project-specific absolute path.
 When the backend process has already activated the Isharah-500 virtual
 environment, use `python` in local commands instead of embedding a machine
 specific interpreter path. The verified Windows interpreter is
-`E:\DEPI Project\SIGNOVA_ESL\.venv\Scripts\python.exe`.
+`python`.
 
 The CV team owns the upstream conversion from camera/video frames to tracked
 dual-hand keypoints. It must provide a real `numpy.float32` array with shape
@@ -124,5 +124,5 @@ From the project root, the existing Windows virtual environment can run one
 real SI dev keypoint file through the CLI:
 
 ```powershell
-& "E:\DEPI Project\SIGNOVA_ESL\.venv\Scripts\python.exe" .\isharah500\src\isharah_inference.py --checkpoint ".\isharah500\checkpoints\si_hand_centric_resume_15ep\isharah500_si_best.pt" --keypoints "E:\DEPI Project\SIGNOVA_ESL\data\processed\isharah500\hand_keypoints_tracked\dev\02_0001.npy" --device cuda
+& "python" .\isharah500\src\isharah_inference.py --checkpoint ".\isharah500\checkpoints\si_hand_centric_resume_15ep\isharah500_si_best.pt" --keypoints "<DATA_ROOT>\data\processed\isharah500\hand_keypoints_tracked\dev\02_0001.npy" --device cuda
 ```

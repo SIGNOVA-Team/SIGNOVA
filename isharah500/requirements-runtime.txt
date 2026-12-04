@@ -7,3 +7,5 @@ numpy==2.5.4
 # requirements-torch-cu126.txt. Do not assume the default PyPI index provides
 # the required CUDA wheel.
 -r requirements-torch-cu126.txt
+
+tqdm>=4.66

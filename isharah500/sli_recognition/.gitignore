@@ -1,0 +1,10 @@
+﻿*.onnx
+*.pt
+*.pth
+*.pyc
+*.tmp
+__pycache__/
+.venv/
+vocab.json
+face_idx.json
+conventions.json

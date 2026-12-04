@@ -1,0 +1,15 @@
+{
+  "baseline": {
+    "ger": 0.32547169811320753,
+    "accuracy": 0.48,
+    "errors": 69,
+    "tokens": 212
+  },
+  "best": {
+    "ger": 0.32547169811320753,
+    "accuracy": 0.48,
+    "errors": 69,
+    "tokens": 212
+  },
+  "best_epoch": 0
+}

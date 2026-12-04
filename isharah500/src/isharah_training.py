@@ -29,6 +29,7 @@ from isharah_features import (
 from isharah_metrics import calculate_token_metrics
 from torch.nn.utils import clip_grad_norm_
 from torch.utils.data import DataLoader, Subset
+from tqdm.auto import tqdm
 
 
 @dataclass(frozen=True)
@@ -516,8 +517,16 @@ def run_epoch(
     reference_tokens = 0
     exact_matches = 0
     context = torch.enable_grad() if training else torch.no_grad()
+    progress = tqdm(
+        loader,
+        desc="Training" if training else "Validation",
+        total=len(loader),
+        leave=True,
+        dynamic_ncols=True,
+        unit="batch",
+    )
     with context:
-        for batch in loader:
+        for batch in progress:
             keypoints = batch["keypoints"].to(device)
             masks = batch["masks"].to(device)
             input_lengths = batch["input_lengths"].to(device)
@@ -554,6 +563,10 @@ def run_epoch(
             exact_matches += batch_exact
             batches += 1
             samples += len(predictions)
+            progress.set_postfix(
+                loss=f"{total_loss / batches:.4f}",
+                GER=f"{errors / max(reference_tokens, 1):.2%}",
+            )
 
     if batches == 0:
         raise ValueError("The data loader produced no batches")
@@ -692,6 +705,7 @@ def train_si(config: TrainingConfig) -> dict[str, Any]:
         restore_random_states(resume_payload["random_states"])
     output_dir = Path(config.project_root) / config.output_dir
     for epoch in range(start_epoch, config.epochs):
+        print(f"\nEpoch {epoch + 1}/{config.epochs}", flush=True)
         train_metrics = run_epoch(
             model,
             train_loader,

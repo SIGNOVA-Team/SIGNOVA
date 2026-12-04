@@ -41,7 +41,7 @@ assumed to reproduce the verified CUDA build.
 Run from the project root with the existing virtual environment:
 
 ```powershell
-& "E:\DEPI Project\SIGNOVA_ESL\.venv\Scripts\python.exe" -c "import sys, numpy, torch, mediapipe, PIL; print('python', sys.version); print('numpy', numpy.__version__); print('torch', torch.__version__); print('torch_cuda', torch.version.cuda); print('cuda_available', torch.cuda.is_available()); print('gpu_count', torch.cuda.device_count()); print('gpu_name', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'unavailable'); print('mediapipe', mediapipe.__version__); print('pillow', PIL.__version__)"
+& "python" -c "import sys, numpy, torch, mediapipe, PIL; print('python', sys.version); print('numpy', numpy.__version__); print('torch', torch.__version__); print('torch_cuda', torch.version.cuda); print('cuda_available', torch.cuda.is_available()); print('gpu_count', torch.cuda.device_count()); print('gpu_name', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'unavailable'); print('mediapipe', mediapipe.__version__); print('pillow', PIL.__version__)"
 ```
 
 Expected reference values are Python `3.13.15`, NumPy `2.5.4`, PyTorch

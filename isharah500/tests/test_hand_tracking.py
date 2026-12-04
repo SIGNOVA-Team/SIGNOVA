@@ -4,11 +4,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
+
 
 SOURCE_DIRECTORY = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SOURCE_DIRECTORY))
 
-from hand_tracking import track_hand_slots  # noqa: E402
+from hand_tracking import track_hand_slots
 
 
 def make_keypoints(frame_count=3):
@@ -42,9 +44,13 @@ def test_tracking_preserves_detection_counts():
 
     tracked = track_hand_slots(original)
 
-    original_counts = np.isfinite(original[:, :, :2]).all(axis=2).sum(axis=1)
+    original_counts = np.isfinite(
+        original[:, :, :2]
+    ).all(axis=2).sum(axis=1)
 
-    tracked_counts = np.isfinite(tracked[:, :, :2]).all(axis=2).sum(axis=1)
+    tracked_counts = np.isfinite(
+        tracked[:, :, :2]
+    ).all(axis=2).sum(axis=1)
 
     np.testing.assert_array_equal(
         original_counts,

@@ -1,0 +1,27 @@
+[
+  {
+    "ctc_loss": 5.309082054138184,
+    "gloss_error_rate": 1.0,
+    "gloss_exact_match": 0.0
+  },
+  {
+    "ctc_loss": 5.134870956420898,
+    "gloss_error_rate": 0.9474689589302769,
+    "gloss_exact_match": 0.0
+  },
+  {
+    "ctc_loss": 5.136441547393799,
+    "gloss_error_rate": 0.8901623686723973,
+    "gloss_exact_match": 0.0
+  },
+  {
+    "ctc_loss": 4.979713098526001,
+    "gloss_error_rate": 0.8901623686723973,
+    "gloss_exact_match": 0.0
+  },
+  {
+    "ctc_loss": 4.90305311203003,
+    "gloss_error_rate": 0.8901623686723973,
+    "gloss_exact_match": 0.0
+  }
+]
