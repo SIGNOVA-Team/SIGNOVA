@@ -5,7 +5,7 @@ import json
 ROOT = Path(__file__).resolve().parent
 
 BASE_URL = (
-    "https://huggingface.co/DF-Team/sli-sentences/resolve/main/"
+    "https://huggingface.co/DF-Team/sli-sentences/resolve/d4dab591cc04b109ca91e8cf23a451477fdce903/"
 )
 
 FILES = [
@@ -37,3 +37,4 @@ p.write_text(
 )
 
 print("ALL MODEL ASSETS READY")
+
