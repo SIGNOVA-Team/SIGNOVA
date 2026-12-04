@@ -1,11 +1,11 @@
 import cv2
 import mediapipe as mp
 import numpy as np
+
 from . import feats as F
 
 
 class HolisticExtractor:
-
     def __init__(self):
 
         self.holistic = mp.solutions.holistic.Holistic(
@@ -14,7 +14,7 @@ class HolisticExtractor:
             enable_segmentation=False,
             refine_face_landmarks=True,
             min_detection_confidence=0.3,
-            min_tracking_confidence=0.3
+            min_tracking_confidence=0.3,
         )
 
     @staticmethod
@@ -23,30 +23,21 @@ class HolisticExtractor:
         if component is None:
             return np.zeros((n, 2)), np.zeros(n)
 
-        points = np.array([
-            [p.x, p.y]
-            for p in component.landmark
-        ])[:n]
+        points = np.array([[p.x, p.y] for p in component.landmark])[:n]
 
         return points, np.ones(n)
 
     def extract(self, image):
 
-        image = cv2.resize(
-            image,
-            (1024, 1024),
-            interpolation=cv2.INTER_CUBIC
-        )
+        image = cv2.resize(image, (1024, 1024), interpolation=cv2.INTER_CUBIC)
 
-        result = self.holistic.process(
-            cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        )
+        result = self.holistic.process(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
 
         parts = [
             self.points(result.pose_landmarks, 33),
             self.points(result.face_landmarks, 468),
             self.points(result.left_hand_landmarks, 21),
-            self.points(result.right_hand_landmarks, 21)
+            self.points(result.right_hand_landmarks, 21),
         ]
 
         xyz = np.concatenate([p[0] for p in parts])

@@ -1,53 +1,38 @@
-from pathlib import Path
 import csv
 import json
+from pathlib import Path
+
 import numpy as np
 import onnxruntime as ort
-from tqdm import tqdm
 
 from . import feats as F
+from .ctc import greedy as greedy
 
 ROOT = Path(__file__).resolve().parent
-
-from .ctc import greedy, _edits
-
 
 
 TRAIN = ROOT.parent / "metadata" / "isharah500_si_train.csv"
 
-vocab = json.loads(
-    (ROOT / "vocab.json").read_text(encoding="utf-8-sig")
-)
+vocab = json.loads((ROOT / "vocab.json").read_text(encoding="utf-8-sig"))
 
 glosses = vocab["glosses"]
 
-token_to_id = {
-    word: i + 1 for i, word in enumerate(glosses)
-}
+token_to_id = {word: i + 1 for i, word in enumerate(glosses)}
 
 with TRAIN.open(encoding="utf-8-sig") as f:
-    candidates = sorted({
-        tuple(row["gloss"].split())
-        for row in csv.DictReader(f)
-        if row["gloss"].strip()
-    })
+    candidates = sorted(
+        {tuple(row["gloss"].split()) for row in csv.DictReader(f) if row["gloss"].strip()}
+    )
 
 # Only score sentences supported by the model vocabulary.
-valid_candidates = [
-    c for c in candidates
-    if all(word in token_to_id for word in c)
-]
+valid_candidates = [c for c in candidates if all(word in token_to_id for word in c)]
 
 assert valid_candidates
 
-sequences = [
-    [token_to_id[w] for w in c]
-    for c in valid_candidates
-]
+sequences = [[token_to_id[w] for w in c] for c in valid_candidates]
 
 session = ort.InferenceSession(
-    str(ROOT / "sli-sentences-phone-v1.onnx"),
-    providers=["CPUExecutionProvider"]
+    str(ROOT / "sli-sentences-phone-v1.onnx"), providers=["CPUExecutionProvider"]
 )
 
 # Build all CTC target sequences once.
@@ -66,31 +51,25 @@ count = len(expanded)
 states = np.zeros((count, width), dtype=np.int64)
 
 for i, seq in enumerate(expanded):
-    states[i, :len(seq)] = seq
+    states[i, : len(seq)] = seq
 
 valid = np.arange(width)[None, :] < lengths[:, None]
 
 skip = np.zeros_like(valid)
 
-skip[:, 2:] = (
-    (states[:, 2:] != 0)
-    & (states[:, 2:] != states[:, :-2])
-)
+skip[:, 2:] = (states[:, 2:] != 0) & (states[:, 2:] != states[:, :-2])
 
 skip &= valid
 
 
 def ctc_scores(lp):
 
-    alpha = np.full(
-        (count, width), -np.inf
-    )
+    alpha = np.full((count, width), -np.inf)
 
     alpha[:, 0] = lp[0, 0]
     alpha[:, 1] = lp[0, states[:, 1]]
 
     for frame in lp[1:]:
-
         step = np.full_like(alpha, -np.inf)
         jump = np.full_like(alpha, -np.inf)
 
@@ -99,67 +78,43 @@ def ctc_scores(lp):
 
         jump[~skip] = -np.inf
 
-        alpha = np.logaddexp(
-            np.logaddexp(alpha, step), jump
-        )
+        alpha = np.logaddexp(np.logaddexp(alpha, step), jump)
 
         alpha += frame[states]
         alpha[~valid] = -np.inf
 
     idx = np.arange(count)
 
-    return np.logaddexp(
-        alpha[idx, lengths - 1],
-        alpha[idx, lengths - 2]
-    )
+    return np.logaddexp(alpha[idx, lengths - 1], alpha[idx, lengths - 2])
 
 
 def convert_frame(frame):
 
     frame = frame / 1024.0
 
-    parts = [
-        frame[520:553],
-        frame[42:510],
-        frame[21:42],
-        frame[:21]
-    ]
+    parts = [frame[520:553], frame[42:510], frame[21:42], frame[:21]]
 
     xyz = np.concatenate(parts)
 
-    conf = np.concatenate([
-        np.full(len(p), float(np.any(p != 0)))
-        for p in parts
-    ])
+    conf = np.concatenate([np.full(len(p), float(np.any(p != 0))) for p in parts])
 
-    return F.from_holistic(
-        xyz, conf, 1.0, 1.0
-    )
+    return F.from_holistic(xyz, conf, 1.0, 1.0)
 
 
 def infer(features, speed=1.0):
 
-    timestamps = (
-        np.arange(len(features))
-        * 1000 / (30 * speed)
-    )
+    timestamps = np.arange(len(features)) * 1000 / (30 * speed)
 
     x = F.resample(features, timestamps)
 
-    lp = session.run(
-        None,
-        {
-            session.get_inputs()[0].name:
-            x[None].astype(np.float32)
-        }
-    )[0][0].astype(np.float64)
+    lp = session.run(None, {session.get_inputs()[0].name: x[None].astype(np.float32)})[0][0].astype(
+        np.float64
+    )
 
     assert lp.shape[-1] == len(glosses) + 1
 
     # Ensure normalized log probabilities.
-    lp -= np.logaddexp.reduce(
-        lp, axis=-1, keepdims=True
-    )
+    lp -= np.logaddexp.reduce(lp, axis=-1, keepdims=True)
 
     return lp
 
@@ -174,11 +129,5 @@ def best_sentence(scores):
     return list(valid_candidates[index])
 
 
-
-
-
 with TRAIN.open(encoding="utf-8-sig") as f:
-    train_lookup = {
-        " ".join(row["gloss"].split()): row["text"]
-        for row in csv.DictReader(f)
-    }
+    train_lookup = {" ".join(row["gloss"].split()): row["text"] for row in csv.DictReader(f)}

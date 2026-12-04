@@ -32,19 +32,21 @@ def _d(a, b):
 
 def _pose(out, p):  # p: (33, >=2) in image-normalised coords
     sub = p[list(POSE_IDX), :2]
-    out[O_POSE:O_POSE + 12] = ((sub - sub[0]) / _d(p[11], p[12])).ravel()
+    out[O_POSE : O_POSE + 12] = ((sub - sub[0]) / _d(p[11], p[12])).ravel()
     out[O_PRES] = 1
 
 
 def _face(out, f):  # f: (>=468, >=2)
     sub = f[FACE_IDX, :2]
-    out[O_FACE:O_FACE + 256] = ((sub - sub[FACE_ANCHOR]) / _d(f[FACE_SCALE[0]], f[FACE_SCALE[1]])).ravel()
+    out[O_FACE : O_FACE + 256] = (
+        (sub - sub[FACE_ANCHOR]) / _d(f[FACE_SCALE[0]], f[FACE_SCALE[1]])
+    ).ravel()
     out[O_PRES + 1] = 1
 
 
 def _hand(out, h, left):  # h: (21, >=2)
     o = O_LH if left else O_RH
-    out[o:o + 42] = ((h[:, :2] - h[0, :2]) / _d(h[HAND_SCALE[0]], h[HAND_SCALE[1]])).ravel()
+    out[o : o + 42] = ((h[:, :2] - h[0, :2]) / _d(h[HAND_SCALE[0]], h[HAND_SCALE[1]])).ravel()
     out[O_PRES + (2 if left else 3)] = 1
 
 
@@ -86,7 +88,7 @@ def from_app_raw(raw):
     if raw["face"]:
         _face(out, np.asarray(raw["face"], np.float64))
     hands = raw["hands"][:2]
-    for hand, left in zip(hands, _assign(raw["pose"], hands)):
+    for hand, left in zip(hands, _assign(raw["pose"], hands), strict=False):
         _hand(out, np.asarray(hand["lms"], np.float64), left)
     return out
 
@@ -97,11 +99,11 @@ def from_karsl184(f):
     out = np.zeros(FEAT_DIM, np.float32)
     pose, face, rh, lh = f[0:6, :2], f[6:134, :2], f[142:163, :2], f[163:184, :2]
     if np.abs(pose).sum() > 0:
-        out[O_POSE:O_POSE + 12] = pose.ravel()  # same anchor and scale as SF1
+        out[O_POSE : O_POSE + 12] = pose.ravel()  # same anchor and scale as SF1
         out[O_PRES] = 1
     if np.abs(face).sum() > 0:
         i33, i263 = FACE_IDX.index(33), FACE_IDX.index(263)
-        out[O_FACE:O_FACE + 256] = (face / _d(face[i33], face[i263])).ravel()
+        out[O_FACE : O_FACE + 256] = (face / _d(face[i33], face[i263])).ravel()
         out[O_PRES + 1] = 1
     right_is_right = CONV["karsl_rh_slot_is_signer_right"]
     for slot, is_rh_slot in ((rh, True), (lh, False)):
@@ -109,7 +111,7 @@ def from_karsl184(f):
             continue
         left = (not is_rh_slot) if right_is_right else is_rh_slot
         o = O_LH if left else O_RH
-        out[o:o + 42] = slot.ravel()  # already wrist-relative and hand-scaled
+        out[o : o + 42] = slot.ravel()  # already wrist-relative and hand-scaled
         out[O_PRES + (2 if left else 3)] = 1
     return out
 
@@ -131,14 +133,14 @@ def resample(frames, t_ms, fps=FPS):
 def mirror(frames):
     """Left-right mirror of a signer: arms and hands mirrored and swapped; the face is kept."""
     x = np.array(frames, np.float32, copy=True)
-    pose = x[:, O_POSE:O_POSE + 12].reshape(-1, 6, 2)
+    pose = x[:, O_POSE : O_POSE + 12].reshape(-1, 6, 2)
     new = pose[:, SWAP].copy()
     new -= new[:, :1]  # re-anchor on the new left shoulder (the old right shoulder)
     new[..., 0] *= -1
-    x[:, O_POSE:O_POSE + 12] = new.reshape(-1, 12) * x[:, [O_PRES]]
-    lh, rh = x[:, O_LH:O_LH + 42].copy(), x[:, O_RH:O_RH + 42].copy()
+    x[:, O_POSE : O_POSE + 12] = new.reshape(-1, 12) * x[:, [O_PRES]]
+    lh, rh = x[:, O_LH : O_LH + 42].copy(), x[:, O_RH : O_RH + 42].copy()
     lh[:, 0::2] *= -1
     rh[:, 0::2] *= -1
-    x[:, O_LH:O_LH + 42], x[:, O_RH:O_RH + 42] = rh, lh
+    x[:, O_LH : O_LH + 42], x[:, O_RH : O_RH + 42] = rh, lh
     x[:, [O_PRES + 2, O_PRES + 3]] = x[:, [O_PRES + 3, O_PRES + 2]]
     return x

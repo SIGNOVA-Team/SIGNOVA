@@ -1,18 +1,17 @@
-from pathlib import Path
 import argparse
 import json
+from pathlib import Path
 
 import cv2
 import numpy as np
 from tqdm import tqdm
 
+from . import ctc_decoder as C
 from . import feats as F
 from .holistic_extractor import HolisticExtractor
-from . import ctc_decoder as C
 
 
 class SignovaRecognizer:
-
     MODES = ("greedy", "exact", "tta")
 
     def __init__(self, mode="tta"):
@@ -56,25 +55,15 @@ class SignovaRecognizer:
             z = x
 
             if speed != 1.0:
-
-                timestamps = (
-                    np.arange(len(x)) * 1000.0
-                    / (15 * speed)
-                )
+                timestamps = np.arange(len(x)) * 1000.0 / (15 * speed)
 
                 z = F.resample(x, timestamps)
 
-            lp = C.session.run(
-                None,
-                {
-                    C.session.get_inputs()[0].name:
-                    z[None].astype(np.float32)
-                }
-            )[0][0].astype(np.float64)
+            lp = C.session.run(None, {C.session.get_inputs()[0].name: z[None].astype(np.float32)})[
+                0
+            ][0].astype(np.float64)
 
-            lp -= np.logaddexp.reduce(
-                lp, axis=-1, keepdims=True
-            )
+            lp -= np.logaddexp.reduce(lp, axis=-1, keepdims=True)
 
             return lp
 
@@ -82,58 +71,34 @@ class SignovaRecognizer:
 
         ids, _ = C.greedy(base)
 
-        raw = " ".join(
-            C.glosses[i - 1] for i in ids
-        )
+        raw = " ".join(C.glosses[i - 1] for i in ids)
 
         alternatives = []
 
         if self.mode == "greedy":
-
             gloss = raw
 
         else:
-
             scores = [C.ctc_scores(base)]
 
             if self.mode == "tta":
-
                 for speed in [0.8, 1.2]:
+                    scores.append(C.ctc_scores(infer(speed)))
 
-                    scores.append(
-                        C.ctc_scores(infer(speed))
-                    )
+            fused = np.logaddexp.reduce(np.stack(scores), axis=0) - np.log(len(scores))
 
-            fused = (
-                np.logaddexp.reduce(
-                    np.stack(scores), axis=0
-                ) - np.log(len(scores))
-            )
-
-            valid = np.flatnonzero(
-                np.isfinite(fused)
-            )
+            valid = np.flatnonzero(np.isfinite(fused))
 
             if not len(valid):
-
                 gloss = raw
 
             else:
-
-                order = valid[
-                    np.argsort(fused[valid])[::-1]
-                ][:3]
+                order = valid[np.argsort(fused[valid])[::-1]][:3]
 
                 for i in order:
+                    sentence = " ".join(C.valid_candidates[i])
 
-                    sentence = " ".join(
-                        C.valid_candidates[i]
-                    )
-
-                    alternatives.append({
-                        "gloss": sentence,
-                        "ctc_log_score": float(fused[i])
-                    })
+                    alternatives.append({"gloss": sentence, "ctc_log_score": float(fused[i])})
 
                 gloss = alternatives[0]["gloss"]
 
@@ -143,7 +108,7 @@ class SignovaRecognizer:
             "gloss": gloss,
             "text": C.train_lookup.get(gloss, gloss),
             "alternatives": alternatives,
-            "model_frames": len(x)
+            "model_frames": len(x),
         }
 
     def predict_folder(self, folder, fps=30):
@@ -157,17 +122,13 @@ class SignovaRecognizer:
         features = []
 
         try:
-
             for path in tqdm(paths, desc="Extracting"):
-
                 image = cv2.imread(str(path))
 
                 if image is None:
                     raise ValueError(f"Invalid frame: {path}")
 
-                features.append(
-                    extractor.extract(image)
-                )
+                features.append(extractor.extract(image))
 
         finally:
             extractor.close()
@@ -189,7 +150,6 @@ class SignovaRecognizer:
         features = []
 
         try:
-
             fps = cap.get(cv2.CAP_PROP_FPS)
 
             if not np.isfinite(fps) or fps <= 0:
@@ -198,18 +158,14 @@ class SignovaRecognizer:
             extractor = HolisticExtractor()
 
             while True:
-
                 ok, frame = cap.read()
 
                 if not ok:
                     break
 
-                features.append(
-                    extractor.extract(frame)
-                )
+                features.append(extractor.extract(frame))
 
         finally:
-
             cap.release()
 
             if extractor is not None:
@@ -223,17 +179,12 @@ class SignovaRecognizer:
 
 
 if __name__ == "__main__":
-
     parser = argparse.ArgumentParser()
 
     parser.add_argument("input")
     parser.add_argument("--fps", type=float, default=30)
 
-    parser.add_argument(
-        "--mode",
-        choices=SignovaRecognizer.MODES,
-        default="tta"
-    )
+    parser.add_argument("--mode", choices=SignovaRecognizer.MODES, default="tta")
 
     args = parser.parse_args()
 
@@ -242,17 +193,9 @@ if __name__ == "__main__":
     path = Path(args.input)
 
     if path.is_dir():
-
         result = model.predict_folder(path, args.fps)
 
     else:
-
         result = model.predict_video(path)
 
-    print(
-        json.dumps(
-            result,
-            ensure_ascii=False,
-            indent=2
-        )
-    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))

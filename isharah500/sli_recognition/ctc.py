@@ -1,4 +1,5 @@
 """Greedy CTC decoding (blank = 0) and word error rate. src/recognition/ctc.ts mirrors greedy()."""
+
 import numpy as np
 
 
@@ -7,7 +8,7 @@ def greedy(logprobs):
     best = logprobs.argmax(-1)
     probs = np.exp(logprobs.max(-1))
     ids, conf, prev, run = [], [], 0, []
-    for k, p in zip(best, probs):
+    for k, p in zip(best, probs, strict=False):
         if k != prev and prev != 0:
             conf.append(float(np.mean(run)))
         if k != 0 and k != prev:
@@ -32,4 +33,6 @@ def _edits(r, h):
 
 def wer(refs, hyps):
     """Total edit distance over total reference length."""
-    return sum(_edits(r, h) for r, h in zip(refs, hyps)) / max(sum(len(r) for r in refs), 1)
+    return sum(_edits(r, h) for r, h in zip(refs, hyps, strict=False)) / max(
+        sum(len(r) for r in refs), 1
+    )

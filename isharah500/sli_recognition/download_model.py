@@ -1,6 +1,6 @@
-﻿from pathlib import Path
-from urllib.request import urlretrieve
 import json
+from pathlib import Path
+from urllib.request import urlretrieve
 
 ROOT = Path(__file__).resolve().parent
 
@@ -31,10 +31,6 @@ vocab = json.loads(p.read_text(encoding="utf-8-sig"))
 
 vocab.pop("lookup", None)
 
-p.write_text(
-    json.dumps(vocab, ensure_ascii=False, indent=2),
-    encoding="utf-8"
-)
+p.write_text(json.dumps(vocab, ensure_ascii=False, indent=2), encoding="utf-8")
 
 print("ALL MODEL ASSETS READY")
-

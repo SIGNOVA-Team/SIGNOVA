@@ -13,3 +13,5 @@ bandit>=1.7.0
 
 # Configuration & Utilities
 pyyaml>=6.0.0
+
+tqdm>=4.66,<5

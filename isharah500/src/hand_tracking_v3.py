@@ -3,30 +3,19 @@
 import numpy as np
 
 
-def track_hand_slots_v3(
-    keypoints,
-    max_distance=0.15,
-    max_gap=15
-):
+def track_hand_slots_v3(keypoints, max_distance=0.15, max_gap=15):
     """Track detected hands while prioritizing available inactive slots."""
 
     hand_count = keypoints.shape[1]
 
     tracked = np.full_like(keypoints, np.nan)
 
-    last_positions = np.full(
-        (hand_count, 2), np.nan
-    )
+    last_positions = np.full((hand_count, 2), np.nan)
 
-    last_seen = np.full(
-        hand_count, -1, dtype=int
-    )
+    last_seen = np.full(hand_count, -1, dtype=int)
 
     for frame_index, frame in enumerate(keypoints):
-
-        detected_slots = np.flatnonzero(
-            np.isfinite(frame[:, :2]).all(axis=1)
-        )
+        detected_slots = np.flatnonzero(np.isfinite(frame[:, :2]).all(axis=1))
 
         detections = frame[detected_slots]
 
@@ -37,9 +26,7 @@ def track_hand_slots_v3(
 
         # Stage 1: Match existing tracks.
         for detection_index, detection in enumerate(detections):
-
             for slot in range(hand_count):
-
                 if last_seen[slot] == -1:
                     continue
 
@@ -48,87 +35,58 @@ def track_hand_slots_v3(
                 if not 0 < gap <= max_gap:
                     continue
 
-                distance = np.linalg.norm(
-                    detection[:2] - last_positions[slot]
-                )
+                distance = np.linalg.norm(detection[:2] - last_positions[slot])
 
                 if distance <= max_distance:
-
-                    candidates.append(
-                        (distance, detection_index, slot)
-                    )
+                    candidates.append((distance, detection_index, slot))
 
         matched_detections = set()
         matched_slots = set()
 
         for _, detection_index, slot in sorted(candidates):
-
-            if (
-                detection_index in matched_detections
-                or slot in matched_slots
-            ):
+            if detection_index in matched_detections or slot in matched_slots:
                 continue
 
-            tracked[frame_index, slot] = (
-                detections[detection_index]
-            )
+            tracked[frame_index, slot] = detections[detection_index]
 
             matched_detections.add(detection_index)
             matched_slots.add(slot)
 
         # Stage 2: Assign unmatched detections.
         for detection_index, detection in enumerate(detections):
-
             if detection_index in matched_detections:
                 continue
 
-            free_slots = [
-                slot
-                for slot in range(hand_count)
-                if slot not in matched_slots
-            ]
+            free_slots = [slot for slot in range(hand_count) if slot not in matched_slots]
 
-            preferred_slot = int(
-                detected_slots[detection_index]
-            )
+            preferred_slot = int(detected_slots[detection_index])
 
-            unused_slots = [
-                slot for slot in free_slots
-                if last_seen[slot] == -1
-            ]
+            unused_slots = [slot for slot in free_slots if last_seen[slot] == -1]
 
             expired_slots = [
-                slot for slot in free_slots
-                if last_seen[slot] != -1
-                and frame_index - last_seen[slot] > max_gap
+                slot
+                for slot in free_slots
+                if last_seen[slot] != -1 and frame_index - last_seen[slot] > max_gap
             ]
 
             if unused_slots:
-
                 assigned_slot = (
-                    preferred_slot
-                    if preferred_slot in unused_slots
-                    else unused_slots[0]
+                    preferred_slot if preferred_slot in unused_slots else unused_slots[0]
                 )
 
             elif expired_slots:
-
                 assigned_slot = (
-                    preferred_slot
-                    if preferred_slot in expired_slots
-                    else expired_slots[0]
+                    preferred_slot if preferred_slot in expired_slots else expired_slots[0]
                 )
 
             else:
-              assigned_slot = min(
-                free_slots,
-                key=lambda slot: (
-                  last_seen[slot],
-                  np.linalg.norm(
-                    detection[:2] - last_positions[slot]
-            )
-        )
-    )
+                assigned_slot = min(
+                    free_slots,
+                    key=lambda slot: (
+                        last_seen[slot],
+                        np.linalg.norm(detection[:2] - last_positions[slot]),
+                    ),
+                )
 
             tracked[frame_index, assigned_slot] = detection
 
@@ -137,10 +95,7 @@ def track_hand_slots_v3(
 
         # Stage 3: Update tracking state.
         for slot in matched_slots:
-
-            last_positions[slot] = (
-                tracked[frame_index, slot, :2]
-            )
+            last_positions[slot] = tracked[frame_index, slot, :2]
 
             last_seen[slot] = frame_index
 
