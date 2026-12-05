@@ -1,0 +1,7 @@
+{
+  "temperature": 2.4000000000000004,
+  "threshold": 0.7,
+  "target_accepted_accuracy": 0.9,
+  "fit_on": "leave-one-signer-out predictions of the three fold models",
+  "applies_to": "cnn_502_all_signers_v2.pt"
+}

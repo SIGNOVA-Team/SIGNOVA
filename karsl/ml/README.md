@@ -100,3 +100,35 @@ The project owner authorized publication of the trained CNN/GRU checkpoints, cal
 ## Handoff status
 
 See `reports/handoff_status_2026-10-26.md` for the handoff and label review status. This branch carries code, model weights, calibration, labels, tests and research reports. Training feature shards and source Pose files remain with the dataset source/storage. The frozen acceptance policy still marks every prediction uncertain; video-to-Pose equivalence and OOV recognition have not been established.
+
+
+
+## CNN v2 feature-expansion experiment (LOSO)
+
+The `artifacts/cnn_502_loso_v2/` directory contains the CNN v2 checkpoint and its experiment outputs:
+
+- `cnn_502_all_signers_v2.pt` — final CNN checkpoint trained using all three available signers.
+- `config.json` — model and input configuration.
+- `loso_results.json` — leave-one-signer-out fold metrics.
+- `calibration.json` — temperature-scaling and confidence-threshold configuration.
+- `karsl_cnn_502_v2.py` — inference/model implementation.
+- `fold_probs.npz` — saved per-fold predictions and labels (tracked with Git LFS).
+
+The accompanying experiment notebook is `notebooks/09_KArSL_502_LOSO_Feature_Expansion_v2.ipynb`.
+
+### Reported LOSO metrics
+
+The notebook reports three held-out-signer folds (each fold trains on the other two signers):
+
+| Held-out signer | Top-1 accuracy | Macro F1 | Top-5 accuracy |
+|---|---:|---:|---:|
+| 1 | 75.71% | 73.27% | 91.63% |
+| 2 | 66.29% | 63.62% | 85.06% |
+| 3 | 75.36% | 72.83% | 92.57% |
+| **Mean across folds** | **72.45%** | **69.91%** | **89.75%** |
+
+These are mean held-out-signer LOSO results from the three fold models. The final checkpoint is subsequently trained on all three available signers; it has not been evaluated on a fourth, independent signer. Do not describe the 72.45% mean as a separate test of that all-signers checkpoint.
+
+The historical baseline report records 52.52% accuracy under its own frozen evaluation protocol. Because that historical result and the LOSO folds are not necessarily the same evaluation protocol or test population, present the figures with their protocol labels; do not claim a strictly like-for-like improvement without a matched re-evaluation.
+
+The notebook also explores temperature scaling and confidence thresholds. The checked-in `calibration.json` is the actual configuration shipped with this checkpoint; use it rather than assuming a threshold from an earlier notebook cell. Raw videos, Pose sources and full feature shards are not included in this model update.

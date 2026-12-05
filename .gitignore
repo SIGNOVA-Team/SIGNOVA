@@ -233,3 +233,4 @@ data/raw_p2_metadata/
 *.pth
 *.pt
 *.task
+saved_model.pt
