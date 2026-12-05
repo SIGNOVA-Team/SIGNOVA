@@ -1,0 +1,5 @@
+# Frontend-specific dependencies. ML dependencies remain isolated in their own manifests.
+# Pin the version used in the visual design and AppTest checks; CSS targets Streamlit DOM hooks.
+streamlit==1.68.0
+# Streamlit's recent Arrow stack expects NumPy 2; this environment is separate from MediaPipe.
+numpy>=2,<3
