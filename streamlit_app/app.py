@@ -186,6 +186,12 @@ def render_studio() -> None:
             with st.expander(f"{spec.name} · {spec.state}"):
                 st.write(spec.limitation)
                 st.caption("Missing locally: " + (", ".join(missing) if missing else "adapter is documented as research-only"))
+        render_result()
+        if st.session_state.recognition_history:
+            with st.expander(ui("Session-only history", "سجل هذه الجلسة")):
+                for record in st.session_state.recognition_history[:10]:
+                    output = record["output"].get("text", record["output"].get("gloss", "Result"))
+                    st.write(f"{record['at']} · {record['model']} · {output}")
         return
 
     input_panel, output_panel = st.columns([1, 1.05], gap="large")
