@@ -47,7 +47,9 @@ def _verified_entry(
         concept=SemanticConcept(concept_id=concept_id, canonical_name=concept_id),
         meanings=[LanguageMeaning(spoken_language=spoken_language, meaning_text=meaning)],
         provenance=EvidenceProvenance(
-            source_dataset="test_esl_bundle" if sign_language != SignLanguage.ARSL else "arsl_research_bundle",
+            source_dataset="test_esl_bundle"
+            if sign_language != SignLanguage.ARSL
+            else "arsl_research_bundle",
             dataset_version="1.0.0",
             lexicon_version="1.0.0",
             license_id="TEST-ONLY",
@@ -202,10 +204,14 @@ def test_evidence_registry_rejects_cross_track_and_non_verified_ingestion() -> N
     )
     reg.register(arsl_entry)
 
-    norm_toks = GlossNormalizer().normalize_sequence(
-        [GlossPrediction(gloss="بيت", confidence=0.95)],
-        sign_language=SignLanguage.ESL,
-    ).tokens
+    norm_toks = (
+        GlossNormalizer()
+        .normalize_sequence(
+            [GlossPrediction(gloss="بيت", confidence=0.95)],
+            sign_language=SignLanguage.ESL,
+        )
+        .tokens
+    )
     esl_res = reg.resolve(
         norm_toks,
         sign_language=SignLanguage.ESL,
@@ -274,7 +280,9 @@ def test_gloss_processor_preserves_repetitions_alternatives_timing_and_unknowns(
 
 def test_arabic_language_intelligence_detects_negation_questions_dates_and_fallback() -> None:
     analyzer = ArabicEnglishLanguageAnalyzer()
-    res = analyzer.analyze("د. طارق مش عايز يروح المستشفى بكرة 2026-12-07؟", language_hint=SpokenLanguage.AR_EG)
+    res = analyzer.analyze(
+        "د. طارق مش عايز يروح المستشفى بكرة 2026-12-07؟", language_hint=SpokenLanguage.AR_EG
+    )
     assert res.negated is True
     assert res.is_question is True
     assert "2026-12-07" in res.time_references

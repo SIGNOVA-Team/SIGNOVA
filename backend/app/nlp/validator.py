@@ -51,6 +51,7 @@ class SeparatedConfidenceReport(BaseModel):
     final_release_status: str = "unapproved_until_verified_dataset_and_human_signoff"
     calibration_note: str = "LLM likelihood is never reported as calibrated confidence."
 
+
 _ARABIC_LETTER_RE = re.compile(r"[\u0621-\u064a\u066e-\u06d3]")
 _LATIN_LETTER_RE = re.compile(r"[A-Za-z]")
 _DIGIT_RE = re.compile(r"\d+")
@@ -265,7 +266,10 @@ class AvatarPayloadValidator:
             for unit in payload.sign_units:
                 if not unit.is_verified_asset or not unit.sign_asset_id:
                     return False, "unverified_sign_asset_cannot_be_playable"
-        if payload.validation_status == AvatarValidationStatus.PLAYABLE_VERIFIED and not payload.playable:
+        if (
+            payload.validation_status == AvatarValidationStatus.PLAYABLE_VERIFIED
+            and not payload.playable
+        ):
             return False, "playable_verified_must_set_playable_true"
         return True, None
 

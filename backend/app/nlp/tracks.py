@@ -161,7 +161,9 @@ class TrackManager:
             ) from exc
 
         policy = self.classify_track(pair)
-        arsl_allowed = self.allow_arsl_research if allow_research_track is None else allow_research_track
+        arsl_allowed = (
+            self.allow_arsl_research if allow_research_track is None else allow_research_track
+        )
         if policy.tier == TrackTier.RESEARCH_ONLY and not arsl_allowed:
             raise LanguageBoundaryError(
                 "ArSL research track is disabled on this route per release policy and ADR-001.",
@@ -177,7 +179,10 @@ class TrackManager:
             if sign_language == SignLanguage.ASL and target_style != SpokenOutputStyle.DEFAULT:
                 raise LanguageBoundaryError(
                     "ASL sign-to-text outputs English ('en'); Arabic output style cannot override ASL.",
-                    details={"sign_language": sign_language.value, "target_style": target_style.value},
+                    details={
+                        "sign_language": sign_language.value,
+                        "target_style": target_style.value,
+                    },
                 )
 
         return TrackRoutePolicy(

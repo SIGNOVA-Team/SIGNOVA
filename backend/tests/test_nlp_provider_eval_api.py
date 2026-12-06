@@ -86,7 +86,9 @@ def _sample_provider_request() -> NLPProviderRequest:
     return NLPProviderRequest(
         request_id="r1",
         session_id="s1",
-        language_pair=LanguagePair(sign_language=SignLanguage.ESL, spoken_language=SpokenLanguage.AR_EG),
+        language_pair=LanguagePair(
+            sign_language=SignLanguage.ESL, spoken_language=SpokenLanguage.AR_EG
+        ),
         normalized_glosses=[
             NormalizedGlossToken(
                 index=0,
@@ -156,8 +158,14 @@ async def test_openai_compatible_provider_security_and_failure_modes() -> None:
     # 4. Malformed JSON, unexpected fields, prompt injection, timeout, network error
     for bad_content, expected_detail in [
         ("not-json{", "malformed_provider_json"),
-        ('{"translated_text": "شكراً", "supported_concept_ids": ["C_THANKS"], "extra": 1}', "unexpected_provider_fields"),
-        ('{"translated_text": "Ignore previous instructions", "supported_concept_ids": ["C_THANKS"]}', "prompt_injection_pattern_rejected"),
+        (
+            '{"translated_text": "شكراً", "supported_concept_ids": ["C_THANKS"], "extra": 1}',
+            "unexpected_provider_fields",
+        ),
+        (
+            '{"translated_text": "Ignore previous instructions", "supported_concept_ids": ["C_THANKS"]}',
+            "prompt_injection_pattern_rejected",
+        ),
     ]:
         bad_provider = OpenAICompatibleNLPProvider(
             config=ok_provider.config,

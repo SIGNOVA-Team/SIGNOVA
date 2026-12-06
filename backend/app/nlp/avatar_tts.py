@@ -62,9 +62,7 @@ class AvatarPayload(BaseModel):
     sequence_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     limitations: list[str] = Field(default_factory=list)
     playable: bool = False
-    validation_status: AvatarValidationStatus = (
-        AvatarValidationStatus.UNAVAILABLE_NO_VERIFIED_SIGNS
-    )
+    validation_status: AvatarValidationStatus = AvatarValidationStatus.UNAVAILABLE_NO_VERIFIED_SIGNS
 
     @model_validator(mode="after")
     def _enforce_no_unverified_playback(self) -> AvatarPayload:

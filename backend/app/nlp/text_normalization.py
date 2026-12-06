@@ -58,9 +58,7 @@ class NormalizedTextResult(BaseModel):
 def _strip_surrogates_and_unsafe(raw_text: str, changes: list[str]) -> str:
     cleaned = raw_text
     # Guard against lone UTF-16 surrogates injected via custom Python strings.
-    repaired = "".join(
-        "\ufffd" if 0xD800 <= ord(ch) <= 0xDFFF else ch for ch in cleaned
-    )
+    repaired = "".join("\ufffd" if 0xD800 <= ord(ch) <= 0xDFFF else ch for ch in cleaned)
     if repaired != cleaned:
         changes.append("invalid_unicode_surrogate_replaced")
         cleaned = repaired

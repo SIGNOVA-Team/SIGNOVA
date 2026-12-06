@@ -286,7 +286,10 @@ async def test_text_to_sign_grammar_ordering_and_missing_asset_blocking() -> Non
         "فين",
     ]
     assert res_missing_asset.avatar_payload.sign_units[-1].non_manual_instructions is not None
-    assert res_missing_asset.avatar_payload.sign_units[-1].non_manual_instructions.question_brow_cue is True
+    assert (
+        res_missing_asset.avatar_payload.sign_units[-1].non_manual_instructions.question_brow_cue
+        is True
+    )
 
     # Case C: Completely unknown concept -> UNSUPPORTED
     res_unknown = await engine.translate(

@@ -90,9 +90,7 @@ class SessionContextManager:
                 candidates.append(" ".join(last_turn.glosses))
 
         insufficient = has_pronoun and len(candidates) == 0
-        reason = (
-            "ambiguous_reference_with_empty_session_history" if insufficient else None
-        )
+        reason = "ambiguous_reference_with_empty_session_history" if insufficient else None
 
         return ContextResolutionResult(
             session_id=session_id,

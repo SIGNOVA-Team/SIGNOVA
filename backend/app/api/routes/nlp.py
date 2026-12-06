@@ -216,9 +216,7 @@ async def nlp_capabilities(
             tier="primary_production",
             verified_lexicon_available=has_esl,
             lexicon_version=evidence_registry.lexicon_version(SignLanguage.ESL),
-            sign_to_text_operational=(
-                has_esl and grounding_health.status == ComponentStatus.READY
-            ),
+            sign_to_text_operational=(has_esl and grounding_health.status == ComponentStatus.READY),
             text_to_sign_operational=has_esl,
             production_approved=False,
         ),
@@ -227,9 +225,7 @@ async def nlp_capabilities(
             tier="secondary_production",
             verified_lexicon_available=has_asl,
             lexicon_version=evidence_registry.lexicon_version(SignLanguage.ASL),
-            sign_to_text_operational=(
-                has_asl and grounding_health.status == ComponentStatus.READY
-            ),
+            sign_to_text_operational=(has_asl and grounding_health.status == ComponentStatus.READY),
             text_to_sign_operational=has_asl,
             production_approved=False,
         ),

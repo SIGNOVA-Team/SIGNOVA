@@ -124,9 +124,7 @@ def adapt_karsl_research_candidate(
             "KArSL preview adapter only accepts status='research_candidate' or 'uncertain'."
         )
     if karsl_preview.get("confirmed") is True:
-        raise CVPayloadValidationError(
-            "KArSL research candidate must never claim confirmed=True."
-        )
+        raise CVPayloadValidationError("KArSL research candidate must never claim confirmed=True.")
     cand = karsl_preview.get("candidate")
     if not isinstance(cand, Mapping) or "label" not in cand:
         raise CVPayloadValidationError("KArSL preview missing candidate.label.")

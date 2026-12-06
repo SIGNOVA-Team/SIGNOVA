@@ -865,7 +865,9 @@ def compute_wer(predicted: str | None, reference: str | None) -> float | None:
     return round(dp[m] / n, 6)
 
 
-def compute_chrf(predicted: str | None, reference: str | None, *, n: int = 6, beta: float = 2.0) -> float | None:
+def compute_chrf(
+    predicted: str | None, reference: str | None, *, n: int = 6, beta: float = 2.0
+) -> float | None:
     """Compute character n-gram F-score (chrF) over whitespace-normalized strings."""
     if reference is None or not reference.strip():
         return None
@@ -930,12 +932,18 @@ def compute_bleu(predicted: str | None, reference: str | None, *, max_n: int = 4
         overlap = sum(min(cnt, ref_ng.get(g, 0)) for g, cnt in hyp_ng.items())
         total = sum(hyp_ng.values())
         # Add-1 smoothing for orders > 1 to avoid log(0) on short sequences.
-        smoothed_p = (overlap + (0.0 if order == 1 else 1.0)) / (total + (0.0 if order == 1 else 1.0))
+        smoothed_p = (overlap + (0.0 if order == 1 else 1.0)) / (
+            total + (0.0 if order == 1 else 1.0)
+        )
         if smoothed_p <= 0.0:
             return 0.0
         log_prec_sum += math.log(smoothed_p)
 
-    bp = 1.0 if len(hyp_tokens) > len(ref_tokens) else math.exp(1.0 - len(ref_tokens) / len(hyp_tokens))
+    bp = (
+        1.0
+        if len(hyp_tokens) > len(ref_tokens)
+        else math.exp(1.0 - len(ref_tokens) / len(hyp_tokens))
+    )
     return round(bp * math.exp(log_prec_sum / effective_n), 6)
 
 
@@ -1031,7 +1039,9 @@ def aggregate_text_to_sign_results(
         dataset_status=dataset_status,
         claims_production_readiness=False,
         sample_count=n,
-        sign_sequence_exact_match_rate=round(sum(1.0 for r in results if r.sequence_exact_match) / n, 6),
+        sign_sequence_exact_match_rate=round(
+            sum(1.0 for r in results if r.sequence_exact_match) / n, 6
+        ),
         mean_gloss_error_rate=round(sum(r.gloss_error_rate for r in results) / n, 6),
         mean_concept_coverage=round(sum(r.concept_coverage for r in results) / n, 6),
         mean_verified_asset_coverage=round(sum(r.verified_asset_coverage for r in results) / n, 6),

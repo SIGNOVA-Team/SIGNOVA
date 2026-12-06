@@ -157,7 +157,10 @@ class SignToTextNLPEngine:
             )
         )
         requested_base_spoken = request.target_spoken_language or default_spoken
-        if cv_event.sign_language == SignLanguage.ESL and requested_base_spoken == SpokenLanguage.AR_MSA:
+        if (
+            cv_event.sign_language == SignLanguage.ESL
+            and requested_base_spoken == SpokenLanguage.AR_MSA
+        ):
             base_pair_spoken = SpokenLanguage.AR_EG
             effective_style = SpokenOutputStyle.MODERN_STANDARD_ARABIC
         else:
@@ -270,7 +273,9 @@ class SignToTextNLPEngine:
                 language_pair=pair,
                 use_context=request.use_context,
                 max_turns=self.nlp_provider.config.max_context_turns,
-                source_text_or_glosses=" ".join(t.normalized_gloss for t in processed.normalized_tokens),
+                source_text_or_glosses=" ".join(
+                    t.normalized_gloss for t in processed.normalized_tokens
+                ),
             )
 
         sem = build_semantic_from_verified_entries(
@@ -488,7 +493,9 @@ class SignToTextNLPEngine:
                 ),
             )
 
-        segments = [s.strip() for s in _SENTENCE_SPLIT_RE.split(final_text) if s.strip()] or [final_text]
+        segments = [s.strip() for s in _SENTENCE_SPLIT_RE.split(final_text) if s.strip()] or [
+            final_text
+        ]
         tts_payload = TTSHandoffPayload(
             final_text=final_text,
             locale=effective_target_spoken,

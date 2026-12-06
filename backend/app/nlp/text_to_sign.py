@@ -198,7 +198,9 @@ class TextToSignTranslationEngine:
             avatar = AvatarPayload(
                 sequence_id=f"seq_{request.request_id}",
                 sign_language=request.sign_language,
-                grammar_template_applied=self.grammar_orderer.template_for(request.sign_language).value,
+                grammar_template_applied=self.grammar_orderer.template_for(
+                    request.sign_language
+                ).value,
                 playable=False,
                 validation_status=AvatarValidationStatus.UNAVAILABLE_NO_VERIFIED_SIGNS,
                 limitations=["empty_input"],
@@ -213,7 +215,9 @@ class TextToSignTranslationEngine:
                 analysis=analysis,
                 semantic_representation=empty_sem,
                 avatar_payload=avatar,
-                confidence_report=SeparatedConfidenceReport(semantic_validation_status="invalid_input"),
+                confidence_report=SeparatedConfidenceReport(
+                    semantic_validation_status="invalid_input"
+                ),
                 uncertainty_reasons=["empty_or_non_lexical_text"],
                 detail="Input contains no lexical content.",
             )
@@ -279,7 +283,9 @@ class TextToSignTranslationEngine:
                     verified=True,
                     verification_state=entry.verification_state.value,
                     evidence_provenance=entry.provenance,
-                    spoken_equivalents={m.spoken_language.value: m.meaning_text for m in entry.meanings},
+                    spoken_equivalents={
+                        m.spoken_language.value: m.meaning_text for m in entry.meanings
+                    },
                 )
             )
             resolved_ids.append(entry.concept.concept_id)
@@ -300,7 +306,9 @@ class TextToSignTranslationEngine:
                     duration_hint_ms=unit_duration,
                     start_ms=cursor_ms,
                     end_ms=cursor_ms + unit_duration,
-                    non_manual_instructions=nms_instruction if idx == len(ordered_entries) - 1 else None,
+                    non_manual_instructions=nms_instruction
+                    if idx == len(ordered_entries) - 1
+                    else None,
                     source_tokens=[entry.normalized_gloss],
                 )
             )

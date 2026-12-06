@@ -142,9 +142,7 @@ def build_semantic_from_verified_entries(
     support_ratio = (len(verified_entries) / total_tokens) if total_tokens > 0 else 0.0
 
     lexical_conf = (
-        min(entry.evidence_confidence for entry in verified_entries)
-        if verified_entries
-        else None
+        min(entry.evidence_confidence for entry in verified_entries) if verified_entries else None
     )
 
     reasons: list[str] = []
@@ -175,7 +173,11 @@ def build_semantic_from_verified_entries(
         concepts=concept_refs,
         negated=bool(negated or (non_manual_signals and non_manual_signals.negation_cue)),
         question_type=question_type
-        or ("non_manual_question" if (non_manual_signals and non_manual_signals.question_cue) else None),
+        or (
+            "non_manual_question"
+            if (non_manual_signals and non_manual_signals.question_cue)
+            else None
+        ),
         time_references=list(time_references or []),
         quantities=list(quantities or []),
         non_manual_signals=non_manual_signals,
