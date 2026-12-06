@@ -1,0 +1,33 @@
+{
+  "source": "Recomputed from saved fold_probs.npz; no model training was run.",
+  "probability_archive": "fold_probs.npz",
+  "class_count": 502,
+  "results": [
+    {
+      "test_signer": 1,
+      "samples": 25106,
+      "accuracy": 0.7689396956902732,
+      "macro_f1": 0.7455696414266261,
+      "top5": 0.9204970923285271
+    },
+    {
+      "test_signer": 2,
+      "samples": 25254,
+      "accuracy": 0.6699136770412608,
+      "macro_f1": 0.6427138115922902,
+      "top5": 0.8544784984556902
+    },
+    {
+      "test_signer": 3,
+      "samples": 25032,
+      "accuracy": 0.7583493128795142,
+      "macro_f1": 0.7335610832163743,
+      "top5": 0.9105145413870246
+    }
+  ],
+  "mean_metrics": {
+    "accuracy": 0.7324008952036828,
+    "macro_f1": 0.7072815120784303,
+    "top5": 0.8951633773904139
+  }
+}
