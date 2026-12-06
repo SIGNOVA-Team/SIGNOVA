@@ -1,5 +1,9 @@
 # SIGNOVA — Complete Technical Documentation
 
+<p align="center">
+  <img src="assets/signova_logo.jpg" alt="SIGNOVA Logo" width="220" />
+</p>
+
 **Project:** SIGNOVA — Multimodal Bidirectional Sign Language & Assistive Communication Platform  
 **Repository:** `SIGNOVA-Team/SIGNOVA`  
 **Branch:** `main`  
@@ -9,7 +13,7 @@
 
 ## Table of Contents
 
-1. [Executive Summary & Mission](#1-executive-summary--mission)
+1. [Executive Summary, Problem Statement & Team](#1-executive-summary-problem-statement--team)
 2. [End-to-End System Architecture](#2-end-to-end-system-architecture)
 3. [Datasets & Linguistic Governance (ADR-001)](#3-datasets--linguistic-governance-adr-001)
 4. [Machine Learning & Deep Learning Tracks](#4-machine-learning--deep-learning-tracks)
@@ -18,25 +22,35 @@
    - [Track 4: Isolated Arabic Sign Recognition — KArSL-502](#track-4-isolated-arabic-sign-recognition--karsl-502)
    - [Track 5 (ASL Reference): Isolated American Sign Language — WLASL-2000](#track-5-asl-reference-isolated-american-sign-language--wlasl-2000)
 5. [Backend Platform & Bidirectional NLP Subsystem](#5-backend-platform--bidirectional-nlp-subsystem)
-6. [Computer Vision & Streaming Contracts](#6-computer-vision--streaming-contracts)
-7. [Quality Assurance, CI/CD & Automated Testing](#7-quality-assurance-cicd--automated-testing)
-8. [Repository Map & Quickstart](#8-repository-map--quickstart)
-9. [Current Limitations, Blockers & Roadmap](#9-current-limitations-blockers--roadmap)
+6. [Web Application (`frontend/`) & Browser TTS Architecture](#6-web-application-frontend--browser-tts-architecture)
+7. [Computer Vision & Streaming Contracts](#7-computer-vision--streaming-contracts)
+8. [Quality Assurance, CI/CD & Automated Testing Summary](#8-quality-assurance-cicd--automated-testing-summary)
+9. [Recorded Demo Video Walkthrough Script](#9-recorded-demo-video-walkthrough-script)
+10. [Repository Map & Quickstart](#10-repository-map--quickstart)
+11. [Current Limitations, Blockers & Roadmap](#11-current-limitations-blockers--roadmap)
 
 ---
 
-## 1. Executive Summary & Mission
+## 1. Executive Summary, Problem Statement & Team
 
-**SIGNOVA** is an end-to-end assistive communication platform designed to bridge the communication gap between Deaf/Hard-of-Hearing signers and hearing speakers across Arabic and English contexts.
+### Problem Statement & Mission
+Deaf and Hard-of-Hearing (DHH) individuals in Egypt and the broader Arab region face daily communication barriers in healthcare, education, banking, and public services because sign language is a distinct visual-spatial language—not a word-for-word encoding of spoken Arabic. Existing commercial tools focus almost exclusively on American Sign Language (ASL) and ignore Arabic Sign Language (`ArSL`) and Egyptian Sign Language (`ESL`).
 
+**SIGNOVA** addresses this gap with a modular, bidirectional assistive communication platform:
 - **Primary Target Pair (Mission Focus):** Egyptian Sign Language (`ESL`) $\leftrightarrow$ Egyptian Arabic (`ar-EG`)
 - **Secondary Language Pair:** American Sign Language (`ASL`) $\leftrightarrow$ English (`en`)
 - **Research Isolation Principle (ADR-001):** Pan-Arab / Saudi / Gulf Arabic Sign Language datasets (**ArabSign**, **Isharah-500**, **KArSL-502**) are strictly tagged as Arabic Sign Language (`ArSL`) research tracks (`is_research_only=true`) and are **never** relabeled or promoted as Egyptian Sign Language (`ESL`).
 
-The repository integrates:
-1. **4+ Sign Language ML/DL Pipelines** covering continuous sentence recognition (CTC) and isolated word classification (CNN, BiGRU, Transformer).
-2. **A Production-Structured FastAPI Backend (`backend/`)** with session management, strict CV boundary validation, bidirectional Sign-to-Text and Text-to-Sign NLP engines, and Avatar/TTS intermediate representation (IR) contracts.
-3. **Automated Quality, Security & CI/CD Guardrails** enforcing code style (Ruff), security scanning (Bandit), linguistic separation (ADR-001), and 230+ automated unit and integration tests across ML, Data, and Backend/NLP.
+### Team & Individual Contribution Matrix (6 Members)
+
+| Member | Role | Core Ownership & Deliverables |
+| :--- | :--- | :--- |
+| **Mohammed Wael** | **Team Lead & Computer Vision (CV)** | Overall architecture coordination, CV landmark extraction & streaming pipeline (`cv_interface.py`), ROI/motion-energy buffering, and end-to-end demo integration |
+| **Mohamed Tamer** | **Data Engineering & ML** | ArabSign & How2Sign `BiLSTM + CTC` pipeline (`ml/sign_language/`), CI/CD quality gates, repo architecture, and cross-track integration |
+| **Radwa Sayed** | **Data Engineering & ML** | KArSL-502 data curation, verification delta & QC audits (`karsl/data/`), `SignCNN502` / `SignGRU502` baselines, and LOSO v2 experiments |
+| **Logain Mohamed** | **Data Engineering & ML** | WLASL-2000 & WLASL-100 data pipeline, holistic shoulder normalization, Transformer/CNN/GRU training & inference API (`wlasl/ml/`) |
+| **Nouran Ibrahim** | **Data Engineering & ML** | Isharah-500 signer-independent `BiGRU + CTC`, hand-centric feature normalization, SLI + Exact CTC + Temporal TTA experiments (`isharah500/`) |
+| **Roaa Elaaser** | **Natural Language Processing (NLP)** | Bidirectional Sign-to-Text & Text-to-Sign engines, Arabic normalization, `SignGrammarOrderer`, grounding/safety validators, and FastAPI NLP routes (`backend/app/nlp/`) |
 
 ---
 
@@ -190,7 +204,20 @@ All datasets follow strict provenance, signer-independence, and linguistic separ
 
 ---
 
-## 6. Computer Vision & Streaming Contracts
+## 6. Web Application (`frontend/`) & Browser TTS Architecture
+
+SIGNOVA includes a dark-theme web application located in [`frontend/`](../frontend/index.html) and mounted directly on the FastAPI server at `/app/` (with `/` redirecting to `/app/`).
+
+- **Zero External TTS Dependency:** Speech synthesis is performed locally in the browser via the **Web Speech API (`window.speechSynthesis`)** supporting `ar-EG`, `ar-SA`, and `en-US`, gated by the backend `TTSHandoffPayload` contract.
+- **4 Interactive Views:**
+  1. **Sign-to-Text Studio (CV + ML):** Live webcam capture (`getUserMedia`) with signer ROI bounding-box overlay, video file upload (`.mp4`/`.webm`), 5 deterministic demo presets, gloss chips, Arabic/English display, and Auto-Speak TTS.
+  2. **Text-to-Sign Studio (NLP):** Connects live to `POST /api/v1/nlp/normalize`, `POST /api/v1/nlp/analyze`, and `POST /api/v1/nlp/text-to-sign` to display normalized forms, dialect/question/negation detection, grammar-ordered glosses, and `AvatarPayload` IR.
+  3. **Tracks & Benchmarks Dashboard:** Displays verified metrics for all 5 ML tracks.
+  4. **API & Team Inspector:** Displays team ownership and live `GET /api/v1/nlp/capabilities` probe.
+
+---
+
+## 7. Computer Vision & Streaming Contracts
 
 - **Real-Time Streaming (`ml/sign_language/src/cv_interface.py`):**
   - `StreamingKeypointBuffer`: Sliding temporal window (`window_size=60`, `stride=15`) with motion-energy thresholding to skip idle frames.
@@ -201,35 +228,48 @@ All datasets follow strict provenance, signer-independence, and linguistic separ
 
 ---
 
-## 7. Quality Assurance, CI/CD & Automated Testing
+## 8. Quality Assurance, CI/CD & Automated Testing Summary
 
 Every push and pull request triggers [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) with 5 automated gates:
 1. **Lint & Formatting (`Ruff`):** Enforces PEP8, import sorting, and double-quote formatting across all Python files.
 2. **Security Audit (`Bandit`):** Scans `scripts/` and `karsl/scripts/` (plus `backend/app/` verified at 0 issues).
-3. **Domain Guardrails & Hygiene (`scripts/ci/check_project_quality.py`):**
-   - Secrets & credential scan
-   - Git hygiene & large binary/video avoidance
-   - Jupyter notebook JSON integrity
-   - **ADR-001 Linguistic Guardrails** (ensures ArabSign and KArSL are never labeled `ESL`)
-   - Core deliverable presence check
-4. **Unified Pytest Suite (`pyproject.toml`):** Covers all 6 test suites:
-   - `tests/` (dataset schemas & split zero-leakage)
-   - `karsl/tests/` & `karsl/ml/tests/` (QC, splits, baselines, release fingerprints, CV adapter)
-   - `isharah500/tests/` (CTC, features, hand tracking, inference, error analysis)
-   - `ml/sign_language/tests/` (dataloaders, BiLSTM, CV/NLP bridges, video inference)
-   - `wlasl/ml/tests/` (preprocessing, models, metrics, predictor contracts)
-   - `backend/tests/` (74 FastAPI, session, CV boundary, and bidirectional NLP tests)
+3. **Domain Guardrails & Hygiene (`scripts/ci/check_project_quality.py`):** Secrets scan, git hygiene, notebook JSON integrity, **ADR-001 Linguistic Guardrails**, and core deliverable presence (5/5 PASS).
+4. **Unified Pytest Suite (`pyproject.toml`):**
+
+| Test Suite | Path | Scope |
+| :--- | :--- | :--- |
+| **Cross-Dataset & Splits** | `tests/test_p2_datasets.py` | How2Sign & ArabSign schemas, ADR-001 flags, 0% signer leakage |
+| **KArSL Data & ML** | `karsl/tests/`, `karsl/ml/tests/` | QC, 3-fold splits, baselines, artifact SHA-256, CV adapter |
+| **Isharah-500** | `isharah500/tests/` | CTC loss, hand-centric features, tracking, inference, error analysis |
+| **ArabSign & How2Sign** | `ml/sign_language/tests/` | DataLoader, BiLSTM forward, CV/NLP bridges, video inference |
+| **WLASL-2000** | `wlasl/ml/tests/` | Preprocessing parity, Transformer/CNN/GRU models, predictor API |
+| **Backend & NLP** | `backend/tests/` | **74 tests** covering FastAPI, sessions, CV boundary, bidirectional NLP |
+
 5. **CI Pipeline Gate:** Blocks merge if any of the above 4 jobs fail.
 
 ---
 
-## 8. Repository Map & Quickstart
+## 9. Recorded Demo Video Walkthrough Script
+
+Recommended **3–4 minute** recorded demo sequence using the live web app (`uvicorn backend.app.main:app --host 127.0.0.1 --port 8000` $\rightarrow$ `http://127.0.0.1:8000/app/`):
+
+1. **0:00 – 0:30 | Platform Boot & Health Check:** Show the dark-theme SIGNOVA web UI with `Backend Online (FastAPI)` green indicator, click **New Session** to create a live `/api/v1/sessions` session.
+2. **0:30 – 1:15 | Live Camera / Video Upload + CV ROI:** Click **Start Camera** (or upload a sign clip) to demonstrate the live CV capture stage, FPS telemetry, and centered signer ROI overlay.
+3. **1:15 – 2:00 | Continuous ArSL & Browser TTS:** Click **ArabSign: Greeting**, show recognized glosses (`السلام عليكم رحمة الله بركة`), spoken Arabic output, confidence/latency (`12.4 ms`), and click **Speak Arabic (Browser TTS)** to hear local Web Speech synthesis.
+4. **2:00 – 2:30 | Safety Governance (KArSL Uncertain & WLASL ASL):** Click **KArSL-502 (Uncertain)** to demonstrate `confirmed: false` / `speakable: false` safety gating; then click **WLASL-2000 (ASL)** to show ASL `drink` recognition.
+5. **2:30 – 3:30 | Bidirectional Text-to-Sign Studio:** Switch to **Text-to-Sign Studio**, run **Arabic Sample** (`السلام عليكم كيف حالك اليوم؟`) and **English Sample**, highlighting real-time `/api/v1/nlp/normalize`, `/analyze`, and `AvatarPayload` (`playable: false` contract honesty).
+6. **3:30 – 4:00 | Benchmarks & Engineering Rigor:** Briefly show **Tracks & Benchmarks** and **API & Team** (`/api/v1/nlp/capabilities`).
+
+---
+
+## 10. Repository Map & Quickstart
 
 ```
 SIGNOVA/
 ├── backend/                  # FastAPI platform & bidirectional NLP engine
 ├── data/                     # Canonical metadata & splits (ArabSign, How2Sign)
-├── docs/                     # Guides, dataset cards, ADRs, NLP specs, full docs
+├── docs/                     # Guides, dataset cards, ADRs, NLP specs, full docs & slides
+├── frontend/                 # Dark-theme web app + Browser Web Speech TTS
 ├── isharah500/               # Track 2: Isharah-500 continuous SI ArSL + SLI
 ├── karsl/                    # Track 4: KArSL-502 isolated ArSL (CNN, GRU, LOSO v2)
 ├── ml/sign_language/         # Track 1 & 3: ArabSign & How2Sign BiLSTM+CTC + CV/NLP
@@ -244,7 +284,7 @@ SIGNOVA/
 ### Quickstart Commands
 
 ```bash
-# 1. Install core + dev dependencies
+# 1. Install core + dev + backend dependencies
 pip install -r requirements.txt -r requirements-dev.txt
 pip install -r backend/requirements.txt httpx
 pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -258,17 +298,18 @@ python -m pytest backend/tests
 # 4. Run Full Unified Test Suite
 python -m pytest
 
-# 5. Start the Backend API Server
+# 5. Start the Full-Stack SIGNOVA Web App & API Server
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+# Open http://127.0.0.1:8000/app/ in Chrome or Edge
 ```
 
 ---
 
-## 9. Current Limitations, Blockers & Roadmap
+## 11. Current Limitations, Blockers & Roadmap
 
 As documented in [`NLP_FINAL_IMPLEMENTATION_REPORT.md`](nlp/NLP_FINAL_IMPLEMENTATION_REPORT.md) and each track's model card:
 1. **Production ESL Dataset (`BLK-01`):** No verified production Egyptian Sign Language (`ESL`) corpus/lexicon is yet available; `ArSL` tracks remain isolated for research only per ADR-001.
 2. **3D Avatar Animation Assets (`BLK-02`):** `AvatarPayload` emits validated engine-agnostic sequences, but downstream 3D sign animation assets and renderer remain external.
 3. **NLI Grounding Verifier & External LLM (`BLK-03`, `BLK-04`):** Optional external LLM provider and independent NLI verifier are disabled by default for safety until configured in deployment.
-4. **Frontend / Mobile Client & Physical TTS Engine:** External TTS synthesis and end-user UI consume the FastAPI `/api/v1/*` endpoints and `TTSHandoffPayload` contracts.
+4. **Browser TTS vs. Neural Arabic TTS:** Current web app uses built-in Browser Web Speech API (zero external dependencies); future production deployment can optionally plug in an external neural `ar-EG` TTS engine via `TTSHandoffPayload`.
 5. **Cross-Track Real-Time Optimization:** Isharah SLI prototype (`24.86 s/sample`) requires inference optimization (e.g., ONNX/TensorRT or lightweight streaming window) before real-time deployment.

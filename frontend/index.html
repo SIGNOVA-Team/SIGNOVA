@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIGNOVA — Multimodal Sign Language & Assistive Communication</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <img src="assets/signova_logo.jpg" alt="SIGNOVA Logo" class="brand-logo" />
+          <div>
+            <div class="brand-title">SIGNOVA</div>
+            <div class="brand-subtitle">
+              Multimodal Bidirectional Sign Language &amp; Assistive Communication
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <select id="trackSelect" title="Select Sign Language Track">
+            <option value="arabsign">Track 1: ArabSign (Continuous ArSL)</option>
+            <option value="isharah500">Track 2: Isharah-500 (SI Continuous ArSL)</option>
+            <option value="how2sign">Track 3: How2Sign (Continuous ASL)</option>
+            <option value="karsl502">Track 4: KArSL-502 (Isolated ArSL)</option>
+            <option value="wlasl2000">Track 5: WLASL-2000 (Isolated ASL)</option>
+          </select>
+
+          <button id="createSessionBtn" class="btn">New Session</button>
+          <div id="backendStatus" class="status-pill offline">
+            <span class="status-dot"></span>
+            <span id="backendStatusText">Checking Backend...</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="sign-to-text">Sign-to-Text Studio (CV + ML)</button>
+        <button class="nav-tab" data-tab="text-to-sign">Text-to-Sign Studio (NLP)</button>
+        <button class="nav-tab" data-tab="benchmarks">Tracks &amp; Benchmarks</button>
+        <button class="nav-tab" data-tab="architecture">API &amp; Team</button>
+      </nav>
+
+      <!-- TAB 1: Sign-to-Text Studio -->
+      <section id="tab-sign-to-text" class="tab-panel active">
+        <div class="banner-adr">
+          <strong>ADR-001 Linguistic Separation Active:</strong>
+          ArabSign, Isharah-500, and KArSL-502 are strictly tagged as Arabic Sign Language (<code>ArSL</code>, research-only) and never relabeled as Egyptian Sign Language (<code>ESL</code>). Browser Web Speech API is used for local speech synthesis (no external TTS).
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Camera / Video Capture -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Computer Vision Capture &amp; Keypoint Stream</div>
+              <span id="cvStateBadge" class="badge">Idle</span>
+            </div>
+
+            <div class="video-stage">
+              <video id="webcamVideo" autoplay playsinline muted></video>
+              <canvas id="overlayCanvas"></canvas>
+              <div id="videoPlaceholder" class="video-placeholder">
+                <strong>Camera / Video Stream Ready</strong>
+                Start webcam capture, upload a sign clip (.mp4 / .webm), or run a verified demo preset for recording.
+              </div>
+              <div class="video-hud">
+                <span id="hudTrack" class="badge indigo">Track: ArabSign</span>
+                <span id="hudFps" class="badge">0 FPS | 0 Frames</span>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <button id="startCamBtn" class="btn btn-primary">Start Camera</button>
+              <button id="stopCamBtn" class="btn btn-danger" disabled>Stop</button>
+              <label class="btn" style="cursor: pointer">
+                Upload Video
+                <input id="videoUploadInput" type="file" accept="video/*" hidden />
+              </label>
+              <button id="runInferenceBtn" class="btn">Run Recognition</button>
+            </div>
+
+            <div class="output-box" style="margin-bottom: 0">
+              <div class="output-label">Recorded Demo &amp; Evaluation Presets</div>
+              <div class="preset-grid">
+                <button class="preset-btn" data-preset="arabsign_greeting">
+                  <strong>ArabSign: Greeting</strong>
+                  <span>السلام عليكم ورحمة الله</span>
+                </button>
+                <button class="preset-btn" data-preset="arabsign_thanks">
+                  <strong>ArabSign: Gratitude</strong>
+                  <span>شكرا جزيلا لكم</span>
+                </button>
+                <button class="preset-btn" data-preset="isharah_sli">
+                  <strong>Isharah-500 SLI</strong>
+                  <span>أنا أتعلم لغة الإشارة</span>
+                </button>
+                <button class="preset-btn" data-preset="karsl_uncertain">
+                  <strong>KArSL-502 (Uncertain)</strong>
+                  <span>Provisional Top-3 Candidate</span>
+                </button>
+                <button class="preset-btn" data-preset="wlasl_drink">
+                  <strong>WLASL-2000 (ASL)</strong>
+                  <span>"drink" · Top-5 ASL</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Recognition + NLP + Browser TTS Output -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recognition, NLP &amp; Browser Speech Output</div>
+              <span id="pipelineModeBadge" class="badge success">Ready</span>
+            </div>
+
+            <div class="output-box">
+              <div class="output-label">Recognized Sign Gloss Sequence</div>
+              <div id="glossChips" class="gloss-chips">
+                <span class="gloss-chip">Waiting for sign input...</span>
+              </div>
+            </div>
+
+            <div class="output-box">
+              <div class="output-label">Spoken Arabic &amp; English Translation</div>
+              <div id="arabicOutput" class="arabic-output">—</div>
+              <div id="englishOutput" class="english-output">Run camera, upload video, or choose a demo preset.</div>
+            </div>
+
+            <div class="controls-row">
+              <button id="speakArBtn" class="btn btn-primary">🔊 Speak Arabic (Browser TTS)</button>
+              <button id="speakEnBtn" class="btn">🔊 Speak English</button>
+              <label class="badge" style="cursor: pointer">
+                <input id="autoSpeakToggle" type="checkbox" style="margin-right: 4px" />
+                Auto-Speak
+              </label>
+            </div>
+
+            <div class="output-box">
+              <div class="output-label">Telemetry &amp; Governance</div>
+              <div class="metric-row">
+                <span>Session ID</span>
+                <span id="sessionIdVal" class="metric-val">Not created</span>
+              </div>
+              <div class="metric-row">
+                <span>Confidence / Calibration</span>
+                <span id="confidenceVal" class="metric-val">—</span>
+              </div>
+              <div class="metric-row">
+                <span>Pipeline Latency</span>
+                <span id="latencyVal" class="metric-val">—</span>
+              </div>
+              <div class="metric-row">
+                <span>TTS Contract (`TTSHandoffPayload`)</span>
+                <span id="ttsContractVal" class="metric-val">Browser Web Speech API</span>
+              </div>
+            </div>
+
+            <div class="output-label">Backend / Contract JSON Payload</div>
+            <pre id="s2tJsonOutput" class="json-view">{ "status": "idle" }</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Text-to-Sign Studio -->
+      <section id="tab-text-to-sign" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Bidirectional Text-to-Sign &amp; Arabic NLP Analyzer</div>
+              <span class="badge indigo">POST /api/v1/nlp/text-to-sign</span>
+            </div>
+
+            <div class="controls-row">
+              <select id="t2sSignLang">
+                <option value="ESL">Target Sign: ESL (Egyptian Sign Language)</option>
+                <option value="ASL">Target Sign: ASL (American Sign Language)</option>
+                <option value="ArSL">Target Sign: ArSL (Research Only)</option>
+              </select>
+              <select id="t2sSpokenLang">
+                <option value="ar-EG">Input: Egyptian Arabic (ar-EG)</option>
+                <option value="en">Input: English (en)</option>
+              </select>
+            </div>
+
+            <textarea
+              id="t2sInput"
+              placeholder="Enter Arabic or English text (e.g., السلام عليكم أنا رايح المستشفى بكرة / Hello, where is the hospital?)"
+            >السلام عليكم كيف حالك اليوم؟</textarea>
+
+            <div class="controls-row" style="margin-top: 12px">
+              <button id="runT2SBtn" class="btn btn-primary">Translate &amp; Analyze</button>
+              <button id="sampleArT2SBtn" class="btn">Arabic Sample</button>
+              <button id="sampleEnT2SBtn" class="btn">English Sample</button>
+            </div>
+
+            <div class="output-box">
+              <div class="output-label">Normalized Forms &amp; Linguistic Analysis</div>
+              <div class="metric-row">
+                <span>Normalized (Display)</span>
+                <span id="normDisplayVal" class="metric-val">—</span>
+              </div>
+              <div class="metric-row">
+                <span>Detected Language / Dialect</span>
+                <span id="detectedLangVal" class="metric-val">—</span>
+              </div>
+              <div class="metric-row">
+                <span>Question / Negation Flags</span>
+                <span id="lingFlagsVal" class="metric-val">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Sign Grammar Order &amp; Avatar IR (`AvatarPayload`)</div>
+              <span id="avatarPlayableBadge" class="badge warn">playable: false (Contract IR)</span>
+            </div>
+
+            <div class="output-box">
+              <div class="output-label">Ordered Sign Grammar Sequence (Time → Topic → Comment → WH/Neg)</div>
+              <div id="t2sGlossChips" class="gloss-chips">
+                <span class="gloss-chip">Click "Translate &amp; Analyze"</span>
+              </div>
+            </div>
+
+            <div class="output-label">Full NLP &amp; Avatar IR Response</div>
+            <pre id="t2sJsonOutput" class="json-view">{ "status": "waiting" }</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Tracks & Benchmarks -->
+      <section id="tab-benchmarks" class="tab-panel">
+        <div class="grid-auto">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Track 1: ArabSign (Continuous ArSL)</div>
+              <span class="badge">BiLSTM + CTC</span>
+            </div>
+            <div class="metric-row"><span>Dataset Size</span><span class="metric-val">9,335 samples · 50 sentences</span></div>
+            <div class="metric-row"><span>Split Protocol</span><span class="metric-val">Signer-Indep (0% leakage)</span></div>
+            <div class="metric-row"><span>Input Features</span><span class="metric-val">(T, 126) 2-Hand Keypoints</span></div>
+            <div class="metric-row"><span>Best Val CTC Loss</span><span class="metric-val">3.7816 (Epoch 4)</span></div>
+            <div class="metric-row"><span>Inference Latency</span><span class="metric-val">&lt; 15 ms / sequence</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Track 2: Isharah-500 (SI ArSL)</div>
+              <span class="badge success">SLI + CTC + TTA</span>
+            </div>
+            <div class="metric-row"><span>Dataset Size</span><span class="metric-val">7,500 samples · 15 signers</span></div>
+            <div class="metric-row"><span>Orig BiGRU-CTC</span><span class="metric-val">4.10% Exact · 77.14% GER</span></div>
+            <div class="metric-row"><span>Double CoSign (Official)</span><span class="metric-val">69.65% Exact · 18.09% GER</span></div>
+            <div class="metric-row"><span>SLI + CTC + TTA (Test)</span><span class="metric-val">67.50% Exact · 26.67% GER</span></div>
+            <div class="metric-row"><span>Supported Sentences</span><span class="metric-val">490 sentences</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Track 3: How2Sign (Continuous ASL)</div>
+              <span class="badge">BiLSTM + CTC</span>
+            </div>
+            <div class="metric-row"><span>Dataset Size</span><span class="metric-val">35,263 sentences (56 hrs)</span></div>
+            <div class="metric-row"><span>Official Split</span><span class="metric-val">31,165 / 1,741 / 2,357</span></div>
+            <div class="metric-row"><span>Pilot Vocabulary</span><span class="metric-val">5,856 ASL tokens</span></div>
+            <div class="metric-row"><span>Train CTC Loss</span><span class="metric-val">9.7094 → 6.7265 (5 ep)</span></div>
+            <div class="metric-row"><span>Best Val CTC Loss</span><span class="metric-val">7.3555 (Epoch 1)</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Track 4: KArSL-502 (Isolated ArSL)</div>
+              <span class="badge indigo">CNN + GRU + LOSO v2</span>
+            </div>
+            <div class="metric-row"><span>Dataset Size</span><span class="metric-val">75,515 entries · 502 classes</span></div>
+            <div class="metric-row"><span>v1 CNN (Val / 500-cls Test)</span><span class="metric-val">38.71% / 52.52% Top-1</span></div>
+            <div class="metric-row"><span>v2 LOSO Fold 1 / 2 / 3</span><span class="metric-val">76.89% / 66.99% / 75.83%</span></div>
+            <div class="metric-row"><span>v2 Unweighted Mean</span><span class="metric-val">73.24% Top-1 · 89.52% Top-5</span></div>
+            <div class="metric-row"><span>v2 Macro F1</span><span class="metric-val">0.7073</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Track 5: WLASL-2000 (Isolated ASL)</div>
+              <span class="badge">Transformer / CNN / GRU</span>
+            </div>
+            <div class="metric-row"><span>Downloaded Clips</span><span class="metric-val">10,035 (1,999 active words)</span></div>
+            <div class="metric-row"><span>Input Features</span><span class="metric-val">(80, 258) Holistic Keypoints</span></div>
+            <div class="metric-row"><span>Val (3-seed Transformer)</span><span class="metric-val">25.96% Top-1 · 49.19% Top-5</span></div>
+            <div class="metric-row"><span>Final Test (Train+Val)</span><span class="metric-val">29.0% Top-1 · 54.6% Top-5</span></div>
+            <div class="metric-row"><span>WLASL100 Final Test</span><span class="metric-val">66.9% Top-1 · 80.6% Top-5</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: API & Team -->
+      <section id="tab-architecture" class="tab-panel">
+        <div class="card" style="margin-bottom: 20px">
+          <div class="card-header">
+            <div class="card-title">SIGNOVA Engineering Team (60-Min Technical Jury Structure)</div>
+            <span class="badge success">6 Members · 10 Min Each</span>
+          </div>
+          <div class="grid-3">
+            <div class="team-card">
+              <h4>Mohammed Wael</h4>
+              <div class="team-role">Team Lead &amp; Computer Vision (CV)</div>
+              <div class="team-desc">System architecture, CV landmark extraction pipeline, streaming buffers, and end-to-end integration.</div>
+            </div>
+            <div class="team-card">
+              <h4>Mohamed Tamer</h4>
+              <div class="team-role">Data Engineering &amp; Machine Learning</div>
+              <div class="team-desc">ArabSign &amp; How2Sign BiLSTM+CTC pipeline, CI/CD quality gates, repo architecture, and cross-track integration.</div>
+            </div>
+            <div class="team-card">
+              <h4>Radwa Sayed</h4>
+              <div class="team-role">Data Engineering &amp; Machine Learning</div>
+              <div class="team-desc">KArSL-502 data curation, QC/verification delta audits, CNN/GRU baselines, and LOSO v2 experiments.</div>
+            </div>
+            <div class="team-card">
+              <h4>Logain Mohamed</h4>
+              <div class="team-role">Data Engineering &amp; Machine Learning</div>
+              <div class="team-desc">WLASL-2000 &amp; WLASL-100 data pipeline, holistic normalization, Transformer/CNN/GRU training &amp; inference API.</div>
+            </div>
+            <div class="team-card">
+              <h4>Nouran Ibrahim</h4>
+              <div class="team-role">Data Engineering &amp; Machine Learning</div>
+              <div class="team-desc">Isharah-500 signer-independent BiGRU+CTC pipeline, hand-centric features, SLI + CTC + TTA experiments.</div>
+            </div>
+            <div class="team-card">
+              <h4>Roaa Elaaser</h4>
+              <div class="team-role">Natural Language Processing (NLP)</div>
+              <div class="team-desc">Bidirectional Sign-to-Text &amp; Text-to-Sign engines, Arabic normalization, SignGrammarOrderer, and FastAPI NLP routes.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Live Backend Capabilities Probe (`GET /api/v1/nlp/capabilities`)</div>
+            <button id="refreshCapsBtn" class="btn">Refresh Capabilities</button>
+          </div>
+          <pre id="capsJsonOutput" class="json-view">{ "status": "click Refresh Capabilities or start uvicorn backend.app.main:app" }</pre>
+        </div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
