@@ -1,0 +1,66 @@
+{
+  "baseline": "SIGNOVA-karsl (2).zip",
+  "files": [
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/direct_overlay_audit.csv",
+      "sha256": "8cd6282638e5a3aac3d37e7e73be0b661008438eb66bd7a484ee698dbc5ea327",
+      "bytes": 2555
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/identity_adjudication_register_61.csv",
+      "sha256": "8340243e627ccbf1d67500aa892776957b74db85b65a3b65a43324b49ad2fdad",
+      "bytes": 10491
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/landmark_visibility_diagnostic.csv",
+      "sha256": "0809eb08dafc64ba9c65aad265fc09f58ccf8287d8b85382eba4d6c65d845d44",
+      "bytes": 1644
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/manual_visual_review_log_68.csv",
+      "sha256": "2d412ed7052462c7ca28a4e69926cef314fa1927d721959d23df6d314a7551ca",
+      "bytes": 13230
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/direct_overlay_review_decisions_8.csv",
+      "sha256": "3508358c1979b1be7d41f5650cb86cec1552f6b05168509c8899e58f7fd3fddc",
+      "bytes": 1379
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/frame_index_discrepancies.csv",
+      "sha256": "b8f9ee82b2767e9cc162db6bbdf83ba0c39b7dff723641bfba6049c2b2703cfc",
+      "bytes": 1250
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/frame_count_discrepancies.csv",
+      "sha256": "95480db8d33efafaf05994e21eba804c195347c1965063b23a115ad9441cd79b",
+      "bytes": 471
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/class_priority_audit_delta_50.csv",
+      "sha256": "ce897cf16f95ee1ed3ffb153b5da534dbda0feb2a30660b00695e035ce1e0893",
+      "bytes": 8163
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/class_external_review_pending_452.csv",
+      "sha256": "c9e6bcc4ab518fbbb93d7ce44f2180e148bb4070cf35e917b0ef0804914c7d3f",
+      "bytes": 17579
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/class_mapping_missing_2.csv",
+      "sha256": "65e25f6681e842b8ab6a262c24e1ff00f0a295f2ce71878d829dd0fd2f533a9e",
+      "bytes": 145
+    },
+    {
+      "path": "karsl/ml/reports/loso_results_consistent.json",
+      "sha256": "d2ca1946d8bc9119ed72350f89c5711be03e9c047bfe89694c0323faf201061b",
+      "bytes": 954
+    },
+    {
+      "path": "karsl/data/reports/verification_delta_20261206/KArSL_Final_Verification_Delta_Report.md",
+      "sha256": "989548b7ac6231c8264233b2d8d00bea96fed338b0f9d0155c6fe27f135cdb5d",
+      "bytes": 2801
+    }
+  ],
+  "original_paths_overwritten": 0
+}

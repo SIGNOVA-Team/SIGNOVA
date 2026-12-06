@@ -1,0 +1,2 @@
+sample_id_video,source_sample_id,pose_file,frames,num_frames,reason,reviewer_decision,reviewer,notes,frame_count_match,pose_visual_available,direct_overlay_available,video_visibility_pct,pose_visibility_pct,shared_visibility_pct,video_only_pct,pose_only_pct,issue_type,confidence
+KARSL_025046,03_01_0501_(03_10_18_20_44_21)_c.mp4,pose_dir/sign_0501_s1_sess1_027.pose,41,40,frame-count discrepancy,PENDING,,,False,False,False,94.75,79.19,73.94,20.81,5.25,UNDETERMINED,LOW

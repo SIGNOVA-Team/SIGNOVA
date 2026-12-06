@@ -1,0 +1,12 @@
+video_id,video_frame,expected_pose,expected_pose_frame,assigned_pose,assigned_pose_frame,expected_valid_points,assigned_valid_points
+KARSL_000006,9,pose_dir/sign_0001_s1_sess1_006.pose,9,pose_dir/sign_0001_s1_sess1_042.pose,12,28,28
+KARSL_000006,18,pose_dir/sign_0001_s1_sess1_006.pose,18,pose_dir/sign_0001_s1_sess1_042.pose,21,27,27
+KARSL_004050,20,pose_dir/sign_0001_s1_sess1_035.pose,20,pose_dir/sign_0001_s1_sess1_006.pose,18,27,27
+KARSL_004054,10,pose_dir/sign_0001_s1_sess1_039.pose,10,pose_dir/sign_0001_s1_sess1_009.pose,2,27,27
+KARSL_004054,20,pose_dir/sign_0001_s1_sess1_039.pose,20,pose_dir/sign_0001_s1_sess1_009.pose,4,27,27
+KARSL_004055,10,pose_dir/sign_0001_s1_sess1_040.pose,10,pose_dir/sign_0001_s1_sess1_041.pose,12,27,28
+KARSL_004055,19,pose_dir/sign_0001_s1_sess1_040.pose,19,pose_dir/sign_0001_s1_sess1_041.pose,21,28,28
+KARSL_004056,11,pose_dir/sign_0001_s1_sess1_041.pose,11,pose_dir/sign_0001_s1_sess1_035.pose,10,27,27
+KARSL_004056,21,pose_dir/sign_0001_s1_sess1_041.pose,21,pose_dir/sign_0001_s1_sess1_035.pose,20,28,27
+KARSL_004057,11,pose_dir/sign_0001_s1_sess1_042.pose,11,pose_dir/sign_0001_s1_sess1_040.pose,9,28,27
+KARSL_004057,21,pose_dir/sign_0001_s1_sess1_042.pose,21,pose_dir/sign_0001_s1_sess1_040.pose,19,27,28

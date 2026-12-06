@@ -1,0 +1,9 @@
+﻿video_id,sampled_frames,pose_path_matches,frame_index_matches,frame_index_mismatches,mean_valid_points_delta,expected_pose,assigned_pose,pose_path_mismatch,frame_alignment_mismatch
+KARSL_000006,3,0,1,2,0.0,pose_dir/sign_0001_s1_sess1_006.pose,pose_dir/sign_0001_s1_sess1_042.pose,True,True
+KARSL_004050,3,0,2,1,0.6666666666666666,pose_dir/sign_0001_s1_sess1_035.pose,pose_dir/sign_0001_s1_sess1_006.pose,True,True
+KARSL_004052,3,0,3,0,0.6666666666666666,pose_dir/sign_0001_s1_sess1_037.pose,pose_dir/sign_0001_s1_sess1_039.pose,True,False
+KARSL_004053,3,0,3,0,-0.6666666666666666,pose_dir/sign_0001_s1_sess1_038.pose,pose_dir/sign_0001_s1_sess1_037.pose,True,False
+KARSL_004054,3,0,1,2,-0.6666666666666666,pose_dir/sign_0001_s1_sess1_039.pose,pose_dir/sign_0001_s1_sess1_009.pose,True,True
+KARSL_004055,3,0,1,2,0.0,pose_dir/sign_0001_s1_sess1_040.pose,pose_dir/sign_0001_s1_sess1_041.pose,True,True
+KARSL_004056,3,0,1,2,-0.3333333333333333,pose_dir/sign_0001_s1_sess1_041.pose,pose_dir/sign_0001_s1_sess1_035.pose,True,True
+KARSL_004057,3,0,1,2,0.0,pose_dir/sign_0001_s1_sess1_042.pose,pose_dir/sign_0001_s1_sess1_040.pose,True,True

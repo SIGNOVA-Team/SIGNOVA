@@ -1,0 +1,34 @@
+{
+  "experiment": "cnn_502_loso_features_v2",
+  "method": "recomputed from supplied saved probabilities; not a fresh training replay",
+  "source_file": "fold_probs.npz",
+  "source_sha256": "0a3e64bff1032f787b0393a993b22e66742fbf9975405a69a6a0e14527800ca3",
+  "aug_25ep_hand_velocity_from_saved_probs": [
+    {
+      "test_signer": 1,
+      "samples": 25106,
+      "accuracy": 0.7689396956902732,
+      "macro_f1": 0.7455696414266261,
+      "top5": 0.9204970923285271
+    },
+    {
+      "test_signer": 2,
+      "samples": 25254,
+      "accuracy": 0.6699136770412608,
+      "macro_f1": 0.6427138115922902,
+      "top5": 0.8544784984556902
+    },
+    {
+      "test_signer": 3,
+      "samples": 25032,
+      "accuracy": 0.7583493128795142,
+      "macro_f1": 0.7335610832163743,
+      "top5": 0.9105145413870246
+    }
+  ],
+  "unweighted_fold_mean": {
+    "accuracy": 0.7324008952036828,
+    "macro_f1": 0.7072815120784303,
+    "top5": 0.8951633773904139
+  }
+}

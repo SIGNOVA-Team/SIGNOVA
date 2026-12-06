@@ -1,0 +1,9 @@
+video_id,sampled_frames,pose_path_matches,frame_index_matches,mean_valid_points_delta,expected_pose,assigned_pose,same_pose_path_all_frames,same_frame_indices_all_frames,reviewer_decision,issue_type,confidence,review_notes
+KARSL_000006,3,0,1,0.0,pose_dir/sign_0001_s1_sess1_006.pose,pose_dir/sign_0001_s1_sess1_042.pose,False,False,PENDING,UNDETERMINED,LOW,
+KARSL_004050,3,0,2,0.6666666666666666,pose_dir/sign_0001_s1_sess1_035.pose,pose_dir/sign_0001_s1_sess1_006.pose,False,False,PENDING,UNDETERMINED,LOW,
+KARSL_004052,3,0,3,0.6666666666666666,pose_dir/sign_0001_s1_sess1_037.pose,pose_dir/sign_0001_s1_sess1_039.pose,False,True,PENDING,UNDETERMINED,LOW,
+KARSL_004053,3,0,3,-0.6666666666666666,pose_dir/sign_0001_s1_sess1_038.pose,pose_dir/sign_0001_s1_sess1_037.pose,False,True,PENDING,UNDETERMINED,LOW,
+KARSL_004054,3,0,1,-0.6666666666666666,pose_dir/sign_0001_s1_sess1_039.pose,pose_dir/sign_0001_s1_sess1_009.pose,False,False,PENDING,UNDETERMINED,LOW,
+KARSL_004055,3,0,1,0.0,pose_dir/sign_0001_s1_sess1_040.pose,pose_dir/sign_0001_s1_sess1_041.pose,False,False,PENDING,UNDETERMINED,LOW,
+KARSL_004056,3,0,1,-0.3333333333333333,pose_dir/sign_0001_s1_sess1_041.pose,pose_dir/sign_0001_s1_sess1_035.pose,False,False,PENDING,UNDETERMINED,LOW,
+KARSL_004057,3,0,1,0.0,pose_dir/sign_0001_s1_sess1_042.pose,pose_dir/sign_0001_s1_sess1_040.pose,False,False,PENDING,UNDETERMINED,LOW,

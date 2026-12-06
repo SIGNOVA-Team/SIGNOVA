@@ -1,0 +1,95 @@
+{
+  "created_utc": "2026-12-06T01:53:21.154475+00:00",
+  "base_branch_archive": "SIGNOVA-karsl (2).zip",
+  "integration_type": "additive_only",
+  "model_retraining_performed": false,
+  "split_revalidation_performed": false,
+  "loso_metrics_source": "saved fold_probs.npz",
+  "files": [
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/class_mapping_status_summary.csv",
+      "size_bytes": 68,
+      "sha256": "53f0098b3679334f8898eb748fe138e29e4ecbe6c633114506c48b3d82f9f828"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/identity_decision_status_summary.csv",
+      "size_bytes": 38,
+      "sha256": "f2b03fbb2086fa3c149928d5ef4f54dbf847e75a0124a8c1bc6905f5f74d6b70"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/identity_adjudication_register_61.csv",
+      "size_bytes": 8323,
+      "sha256": "f77addd98c60178608de7a7b7fd19c039ed51ea8e166ce6f8aa27012b90d2f19"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/class_review_manifest_502_external_audit.csv",
+      "size_bytes": 249018,
+      "sha256": "54357dc2b0430cf502cbc596fea8f6a6c5630a7ca29890693b900878bcae63c5"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/contact_sheets_502_source.zip",
+      "size_bytes": 14514337,
+      "sha256": "a37ce8e3809a442da6c730c3dfa77144ce0906f7424171ec4b39790ee5dd72d0"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/identity_frame_count_discrepancies.csv",
+      "size_bytes": 283,
+      "sha256": "fa1dadbf8325ae176d55f678cb23f9fd6214817f2c2e5168d9cf381963df1df3"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/mapping_candidate_review_8_videos.csv",
+      "size_bytes": 1136,
+      "sha256": "4353f6deb673b22c4ef4b8511e3359d18a0fd09c1a0574d2025408b575a4b66a"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/frame_alignment_discrepancies.csv",
+      "size_bytes": 1143,
+      "sha256": "8cc1955e85a6a46999163815519cb9ebd6d515c7daca48c0d615a9b1302c447d"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/manual_visual_review_log_68.csv",
+      "size_bytes": 13233,
+      "sha256": "6c27555ee2a4772f0e0706f11014bc051472f358fb7685ea8ed7b3fb9ede70ab"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/label_review_status_summary.csv",
+      "size_bytes": 56,
+      "sha256": "cc21ef2dff3ece156135fc4bc2a0e092b925c3280f3e5ef1ea2bc74a9109f4bd"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/direct_overlay_audit_24_frames.csv",
+      "size_bytes": 2936,
+      "sha256": "44078c23a56128acdc8f80d23daa4439d59062eab0af76f360952311f5e0457a"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/KArSL_Verification_Delta_Report.md",
+      "size_bytes": 2720,
+      "sha256": "88dfdf7c45a69d596997271aad3fa1e07ce06379ed20ad855b040f4cb9a96bba"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/landmark_visibility_diagnostic.csv",
+      "size_bytes": 1647,
+      "sha256": "112df1194c9a1e73f9cafa52707fde274ef2f9af2957e706ba0dd6efff9f1f58"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/direct_overlay_diagnostic_8_videos.csv",
+      "size_bytes": 1136,
+      "sha256": "4353f6deb673b22c4ef4b8511e3359d18a0fd09c1a0574d2025408b575a4b66a"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/landmark_visibility_summary.csv",
+      "size_bytes": 735,
+      "sha256": "583c43267c4a9f05d1b72a9b20e51ba6d2eae6a32e8a6cc24a4be3b031f34b4b"
+    },
+    {
+      "path": "karsl/data/reports/verification_delta/20261206_015320/direct_pose_overlay_review_source.zip",
+      "size_bytes": 35467810,
+      "sha256": "497414bbe9e311bc578a9a0be3972a1e9f598b6c3b79ef25a06c24c776264e17"
+    },
+    {
+      "path": "karsl/ml/reports/loso_results_consistent_recomputed.json",
+      "size_bytes": 804,
+      "sha256": "f9d21bc2c61e677c4ea8a7231b13bbcd229290b01ea8b13701955dc179e129b5"
+    }
+  ]
+}
