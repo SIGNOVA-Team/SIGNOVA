@@ -283,6 +283,57 @@ def build_docx() -> Path:
     flush_table()
     flush_code()
 
+    # --- Visual Demo Appendix (Live Localhost Screenshots & Demo Video Reference) ---
+    demo_shots = [
+        (
+            ROOT / "docs" / "assets" / "demo_1_arabsign_s2t.png",
+            "Figure 1: Sign-to-Text Studio — Live FastAPI session with ArabSign (ArSL) recognition & Browser Web Speech TTS.",
+        ),
+        (
+            ROOT / "docs" / "assets" / "demo_2_wlasl_s2t.png",
+            "Figure 2: Sign-to-Text Studio — WLASL-2000 (ASL) Transformer top-k prediction.",
+        ),
+        (
+            ROOT / "docs" / "assets" / "demo_3_text_to_sign.png",
+            "Figure 3: Text-to-Sign Studio — Live /api/v1/nlp/text-to-sign response with Arabic linguistic analysis & AvatarPayload IR.",
+        ),
+        (
+            ROOT / "docs" / "assets" / "demo_4_benchmarks.png",
+            "Figure 4: Multi-Track Benchmarks Dashboard covering all 5 ML tracks.",
+        ),
+        (
+            ROOT / "docs" / "assets" / "demo_5_api_team.png",
+            "Figure 5: Engineering Team & Live /api/v1/nlp/capabilities Governance Probe.",
+        ),
+    ]
+    if any(p.is_file() for p, _ in demo_shots):
+        doc.add_page_break()
+        h = doc.add_heading("Appendix: Live Application Demo Screenshots & Video", level=1)
+        for r in h.runs:
+            r.font.color.rgb = RGBColor(11, 16, 32)
+            r.font.size = Pt(16)
+        p_note = doc.add_paragraph()
+        p_note.paragraph_format.space_after = Pt(8)
+        add_formatted_runs(
+            p_note,
+            "The walkthrough demo video is saved locally at `docs/assets/signova_demo.mp4` "
+            "(excluded from Git per repository binary hygiene policy). Below are the live captures from `http://127.0.0.1:8000/app/`:",
+            base_size=10,
+        )
+        for img_path, caption in demo_shots:
+            if not img_path.is_file():
+                continue
+            p_img = doc.add_paragraph()
+            p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_img.paragraph_format.space_before = Pt(6)
+            p_img.add_run().add_picture(str(img_path), width=Inches(6.2))
+            p_cap = doc.add_paragraph()
+            p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_cap.paragraph_format.space_after = Pt(10)
+            add_formatted_runs(
+                p_cap, f"**{caption}**", base_size=9, base_color=RGBColor(71, 85, 105)
+            )
+
     doc.save(str(DOCX_PATH))
     return DOCX_PATH
 
