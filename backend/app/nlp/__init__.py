@@ -1,0 +1,85 @@
+"""SIGNOVA NLP & LLM Foundation exports."""
+
+from backend.app.nlp.evaluation import (
+    BenchmarkSummary,
+    EvaluationDatasetStatus,
+    EvaluationSample,
+    HumanEvaluationSignOff,
+    ReleaseThresholdPolicy,
+    SampleEvaluationResult,
+    aggregate_benchmark_results,
+    compute_linear_percentile,
+    evaluate_sample_response,
+    sequence_token_f1,
+)
+from backend.app.nlp.evidence import (
+    EvidenceProvenance,
+    EvidenceRegistry,
+    GlossEvidenceEntry,
+    InMemoryEvidenceRegistry,
+    LanguageMeaning,
+    SemanticConcept,
+    SemanticEvidenceResolution,
+    VerificationState,
+)
+from backend.app.nlp.normalization import (
+    GlossNormalizationResult,
+    GlossNormalizer,
+    NormalizedGlossToken,
+    normalize_gloss_text,
+)
+from backend.app.nlp.provider import (
+    NLPGenerationStatus,
+    NLPProvider,
+    NLPProviderConfig,
+    NLPProviderRequest,
+    NLPProviderResult,
+    NotConfiguredNLPProvider,
+)
+from backend.app.nlp.service import SignToTextTranslationService
+from backend.app.nlp.validator import (
+    GroundingVerdict,
+    OutputValidationResult,
+    SemanticGroundingVerifier,
+    TranslationOutputValidator,
+    UnconfiguredGroundingVerifier,
+    normalize_digits,
+)
+
+__all__ = [
+    "BenchmarkSummary",
+    "EvaluationDatasetStatus",
+    "EvaluationSample",
+    "EvidenceProvenance",
+    "EvidenceRegistry",
+    "GlossEvidenceEntry",
+    "GlossNormalizationResult",
+    "GlossNormalizer",
+    "GroundingVerdict",
+    "HumanEvaluationSignOff",
+    "InMemoryEvidenceRegistry",
+    "LanguageMeaning",
+    "NLPGenerationStatus",
+    "NLPProvider",
+    "NLPProviderConfig",
+    "NLPProviderRequest",
+    "NLPProviderResult",
+    "NormalizedGlossToken",
+    "NotConfiguredNLPProvider",
+    "OutputValidationResult",
+    "ReleaseThresholdPolicy",
+    "SampleEvaluationResult",
+    "SemanticConcept",
+    "SemanticEvidenceResolution",
+    "SemanticGroundingVerifier",
+    "SignToTextTranslationService",
+    "TranslationOutputValidator",
+    "UnconfiguredGroundingVerifier",
+    "VerificationState",
+    "aggregate_benchmark_results",
+    "compute_linear_percentile",
+    "evaluate_sample_response",
+    "normalize_digits",
+    "normalize_gloss_text",
+    "sequence_token_f1",
+]

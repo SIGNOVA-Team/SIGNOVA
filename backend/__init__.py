@@ -1,0 +1,1 @@
+"""SIGNOVA Backend Platform package."""
