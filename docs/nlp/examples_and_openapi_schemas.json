@@ -1,0 +1,5241 @@
+{
+  "openapi_info": {
+    "title": "SIGNOVA Backend Core API",
+    "description": "Platform foundation for SIGNOVA (Primary: ESL <-> Egyptian Arabic ar-EG; Secondary: ASL <-> English; isolated ArSL research tagging per ADR-001).",
+    "version": "0.1.0"
+  },
+  "openapi_paths": [
+    "/api/v1/health",
+    "/api/v1/ready",
+    "/api/v1/sessions",
+    "/api/v1/sessions/{session_id}",
+    "/api/v1/sessions/{session_id}/context",
+    "/api/v1/translate/sign-to-text",
+    "/api/v1/nlp/sign-to-text",
+    "/api/v1/nlp/text-to-sign",
+    "/api/v1/nlp/normalize",
+    "/api/v1/nlp/analyze",
+    "/api/v1/nlp/capabilities"
+  ],
+  "pydantic_schemas": {
+    "CanonicalCVPredictionInput": {
+      "$defs": {
+        "CalibrationStatus": {
+          "description": "Model probability calibration state.",
+          "enum": [
+            "calibrated",
+            "uncalibrated",
+            "unknown"
+          ],
+          "title": "CalibrationStatus",
+          "type": "string"
+        },
+        "GlossCandidate": {
+          "additionalProperties": false,
+          "description": "Alternative ranked gloss hypothesis.",
+          "properties": {
+            "gloss": {
+              "title": "Gloss",
+              "type": "string"
+            },
+            "confidence": {
+              "title": "Confidence",
+              "type": "number"
+            }
+          },
+          "required": [
+            "gloss",
+            "confidence"
+          ],
+          "title": "GlossCandidate",
+          "type": "object"
+        },
+        "GlossPrediction": {
+          "additionalProperties": false,
+          "description": "Single recognized sign gloss with per-gloss confidence and timing.",
+          "properties": {
+            "gloss": {
+              "title": "Gloss",
+              "type": "string"
+            },
+            "confidence": {
+              "title": "Confidence",
+              "type": "number"
+            },
+            "start_ms": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Start Ms"
+            },
+            "end_ms": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "End Ms"
+            },
+            "top_k": {
+              "items": {
+                "$ref": "#/$defs/GlossCandidate"
+              },
+              "title": "Top K",
+              "type": "array"
+            }
+          },
+          "required": [
+            "gloss",
+            "confidence"
+          ],
+          "title": "GlossPrediction",
+          "type": "object"
+        },
+        "NonManualSignalMetadata": {
+          "additionalProperties": false,
+          "description": "Optional CV-supplied non-manual signal metadata accompanying sign tokens.",
+          "properties": {
+            "eyebrows": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eyebrows"
+            },
+            "head_movement": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Movement"
+            },
+            "mouth_pattern": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mouth Pattern"
+            },
+            "eye_gaze": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eye Gaze"
+            },
+            "body_lean": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body Lean"
+            },
+            "negation_cue": {
+              "default": false,
+              "title": "Negation Cue",
+              "type": "boolean"
+            },
+            "question_cue": {
+              "default": false,
+              "title": "Question Cue",
+              "type": "boolean"
+            }
+          },
+          "title": "NonManualSignalMetadata",
+          "type": "object"
+        },
+        "PredictionStatus": {
+          "description": "Outcome state emitted across the CV Integration Boundary.",
+          "enum": [
+            "accepted",
+            "uncertain",
+            "rejected"
+          ],
+          "title": "PredictionStatus",
+          "type": "string"
+        },
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Canonical CV-to-NLP linguistic input contract supporting NMS and sequence provenance.",
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "sequence_id": {
+          "minLength": 1,
+          "title": "Sequence Id",
+          "type": "string"
+        },
+        "timestamp_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Timestamp Ms",
+          "type": "integer"
+        },
+        "sign_language": {
+          "$ref": "#/$defs/SignLanguage"
+        },
+        "is_research_only": {
+          "default": false,
+          "title": "Is Research Only",
+          "type": "boolean"
+        },
+        "glosses": {
+          "items": {
+            "$ref": "#/$defs/GlossPrediction"
+          },
+          "title": "Glosses",
+          "type": "array"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        },
+        "status": {
+          "$ref": "#/$defs/PredictionStatus"
+        },
+        "calibration_status": {
+          "$ref": "#/$defs/CalibrationStatus"
+        },
+        "calibration_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calibration Version"
+        },
+        "non_manual_metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NonManualSignalMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model_id": {
+          "minLength": 1,
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "minLength": 1,
+          "title": "Model Version",
+          "type": "string"
+        },
+        "vocabulary_version": {
+          "default": "unknown",
+          "minLength": 1,
+          "title": "Vocabulary Version",
+          "type": "string"
+        },
+        "preprocessing_version": {
+          "default": "unknown",
+          "minLength": 1,
+          "title": "Preprocessing Version",
+          "type": "string"
+        },
+        "quality_flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rejection Reason"
+        },
+        "source_dataset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Dataset"
+        }
+      },
+      "required": [
+        "request_id",
+        "session_id",
+        "sequence_id",
+        "sign_language",
+        "confidence",
+        "status",
+        "calibration_status",
+        "model_id",
+        "model_version"
+      ],
+      "title": "CanonicalCVPredictionInput",
+      "type": "object"
+    },
+    "SignToTextNLPRequest": {
+      "$defs": {
+        "CalibrationStatus": {
+          "description": "Model probability calibration state.",
+          "enum": [
+            "calibrated",
+            "uncalibrated",
+            "unknown"
+          ],
+          "title": "CalibrationStatus",
+          "type": "string"
+        },
+        "CanonicalCVPredictionInput": {
+          "additionalProperties": false,
+          "description": "Canonical CV-to-NLP linguistic input contract supporting NMS and sequence provenance.",
+          "properties": {
+            "schema_version": {
+              "default": "1.0.0",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "request_id": {
+              "minLength": 1,
+              "title": "Request Id",
+              "type": "string"
+            },
+            "session_id": {
+              "minLength": 1,
+              "title": "Session Id",
+              "type": "string"
+            },
+            "sequence_id": {
+              "minLength": 1,
+              "title": "Sequence Id",
+              "type": "string"
+            },
+            "timestamp_ms": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Timestamp Ms",
+              "type": "integer"
+            },
+            "sign_language": {
+              "$ref": "#/$defs/SignLanguage"
+            },
+            "is_research_only": {
+              "default": false,
+              "title": "Is Research Only",
+              "type": "boolean"
+            },
+            "glosses": {
+              "items": {
+                "$ref": "#/$defs/GlossPrediction"
+              },
+              "title": "Glosses",
+              "type": "array"
+            },
+            "confidence": {
+              "title": "Confidence",
+              "type": "number"
+            },
+            "status": {
+              "$ref": "#/$defs/PredictionStatus"
+            },
+            "calibration_status": {
+              "$ref": "#/$defs/CalibrationStatus"
+            },
+            "calibration_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Calibration Version"
+            },
+            "non_manual_metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NonManualSignalMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "model_id": {
+              "minLength": 1,
+              "title": "Model Id",
+              "type": "string"
+            },
+            "model_version": {
+              "minLength": 1,
+              "title": "Model Version",
+              "type": "string"
+            },
+            "vocabulary_version": {
+              "default": "unknown",
+              "minLength": 1,
+              "title": "Vocabulary Version",
+              "type": "string"
+            },
+            "preprocessing_version": {
+              "default": "unknown",
+              "minLength": 1,
+              "title": "Preprocessing Version",
+              "type": "string"
+            },
+            "quality_flags": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Quality Flags",
+              "type": "array"
+            },
+            "rejection_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Rejection Reason"
+            },
+            "source_dataset": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Dataset"
+            }
+          },
+          "required": [
+            "request_id",
+            "session_id",
+            "sequence_id",
+            "sign_language",
+            "confidence",
+            "status",
+            "calibration_status",
+            "model_id",
+            "model_version"
+          ],
+          "title": "CanonicalCVPredictionInput",
+          "type": "object"
+        },
+        "GlossCandidate": {
+          "additionalProperties": false,
+          "description": "Alternative ranked gloss hypothesis.",
+          "properties": {
+            "gloss": {
+              "title": "Gloss",
+              "type": "string"
+            },
+            "confidence": {
+              "title": "Confidence",
+              "type": "number"
+            }
+          },
+          "required": [
+            "gloss",
+            "confidence"
+          ],
+          "title": "GlossCandidate",
+          "type": "object"
+        },
+        "GlossPrediction": {
+          "additionalProperties": false,
+          "description": "Single recognized sign gloss with per-gloss confidence and timing.",
+          "properties": {
+            "gloss": {
+              "title": "Gloss",
+              "type": "string"
+            },
+            "confidence": {
+              "title": "Confidence",
+              "type": "number"
+            },
+            "start_ms": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Start Ms"
+            },
+            "end_ms": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "End Ms"
+            },
+            "top_k": {
+              "items": {
+                "$ref": "#/$defs/GlossCandidate"
+              },
+              "title": "Top K",
+              "type": "array"
+            }
+          },
+          "required": [
+            "gloss",
+            "confidence"
+          ],
+          "title": "GlossPrediction",
+          "type": "object"
+        },
+        "NonManualSignalMetadata": {
+          "additionalProperties": false,
+          "description": "Optional CV-supplied non-manual signal metadata accompanying sign tokens.",
+          "properties": {
+            "eyebrows": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eyebrows"
+            },
+            "head_movement": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Movement"
+            },
+            "mouth_pattern": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mouth Pattern"
+            },
+            "eye_gaze": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eye Gaze"
+            },
+            "body_lean": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body Lean"
+            },
+            "negation_cue": {
+              "default": false,
+              "title": "Negation Cue",
+              "type": "boolean"
+            },
+            "question_cue": {
+              "default": false,
+              "title": "Question Cue",
+              "type": "boolean"
+            }
+          },
+          "title": "NonManualSignalMetadata",
+          "type": "object"
+        },
+        "PredictionStatus": {
+          "description": "Outcome state emitted across the CV Integration Boundary.",
+          "enum": [
+            "accepted",
+            "uncertain",
+            "rejected"
+          ],
+          "title": "PredictionStatus",
+          "type": "string"
+        },
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        },
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        },
+        "SpokenOutputStyle": {
+          "description": "Configurable spoken Arabic output style without switching underlying sign track.",
+          "enum": [
+            "default",
+            "ar-EG",
+            "ar-MSA"
+          ],
+          "title": "SpokenOutputStyle",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Canonical Sign-to-Text NLP v1 request accepting structured CV prediction inputs.",
+      "properties": {
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session Id"
+        },
+        "cv_input": {
+          "$ref": "#/$defs/CanonicalCVPredictionInput"
+        },
+        "target_spoken_language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpokenLanguage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "target_style": {
+          "$ref": "#/$defs/SpokenOutputStyle",
+          "default": "default"
+        },
+        "use_context": {
+          "default": false,
+          "title": "Use Context",
+          "type": "boolean"
+        },
+        "is_research_only": {
+          "default": false,
+          "title": "Is Research Only",
+          "type": "boolean"
+        },
+        "non_manual_signals": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NonManualSignalMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "request_id",
+        "cv_input"
+      ],
+      "title": "SignToTextNLPRequest",
+      "type": "object"
+    },
+    "SignToTextNLPResponse": {
+      "$defs": {
+        "ConfidenceBreakdown": {
+          "additionalProperties": false,
+          "description": "Separates CV, lexical match, evidence support, validation, and release status.",
+          "properties": {
+            "model_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Model Confidence"
+            },
+            "lexical_match_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lexical Match Confidence"
+            },
+            "evidence_support_ratio": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Evidence Support Ratio",
+              "type": "number"
+            },
+            "semantic_validation_status": {
+              "$ref": "#/$defs/InterpretationStatus",
+              "default": "unsupported"
+            },
+            "release_status": {
+              "default": "unapproved_for_production_without_verified_lexicon",
+              "title": "Release Status",
+              "type": "string"
+            },
+            "calibration_status": {
+              "default": "uncalibrated",
+              "title": "Calibration Status",
+              "type": "string"
+            }
+          },
+          "title": "ConfidenceBreakdown",
+          "type": "object"
+        },
+        "EvidenceProvenance": {
+          "additionalProperties": false,
+          "description": "Per-entry dataset/license provenance within a controlled lexicon bundle.",
+          "properties": {
+            "source_dataset": {
+              "minLength": 1,
+              "title": "Source Dataset",
+              "type": "string"
+            },
+            "dataset_version": {
+              "minLength": 1,
+              "title": "Dataset Version",
+              "type": "string"
+            },
+            "lexicon_version": {
+              "minLength": 1,
+              "title": "Lexicon Version",
+              "type": "string"
+            },
+            "license_id": {
+              "minLength": 1,
+              "title": "License Id",
+              "type": "string"
+            },
+            "dialect": {
+              "minLength": 1,
+              "title": "Dialect",
+              "type": "string"
+            },
+            "source_type": {
+              "enum": [
+                "curated_lexicon",
+                "annotated_corpus",
+                "test_fixture"
+              ],
+              "title": "Source Type",
+              "type": "string"
+            },
+            "verified_by": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Verified By"
+            },
+            "verified_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Verified At"
+            },
+            "evidence_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Evidence Uri"
+            },
+            "license_restrictions": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "License Restrictions"
+            },
+            "reviewer_notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Reviewer Notes"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "adr_001_compliant": {
+              "default": true,
+              "title": "Adr 001 Compliant",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source_dataset",
+            "dataset_version",
+            "lexicon_version",
+            "license_id",
+            "dialect",
+            "source_type"
+          ],
+          "title": "EvidenceProvenance",
+          "type": "object"
+        },
+        "GlossCandidate": {
+          "additionalProperties": false,
+          "description": "Alternative ranked gloss hypothesis.",
+          "properties": {
+            "gloss": {
+              "title": "Gloss",
+              "type": "string"
+            },
+            "confidence": {
+              "title": "Confidence",
+              "type": "number"
+            }
+          },
+          "required": [
+            "gloss",
+            "confidence"
+          ],
+          "title": "GlossCandidate",
+          "type": "object"
+        },
+        "InterpretationStatus": {
+          "description": "Semantic grounding status separating LLM proposals from verified concepts.",
+          "enum": [
+            "verified",
+            "partial",
+            "uncertain",
+            "unsupported"
+          ],
+          "title": "InterpretationStatus",
+          "type": "string"
+        },
+        "NLPResultStatus": {
+          "description": "Canonical result statuses for extended NLP v1 endpoints.",
+          "enum": [
+            "SUCCESS",
+            "PARTIAL",
+            "UNCERTAIN",
+            "UNSUPPORTED",
+            "NOT_CONFIGURED",
+            "INVALID_INPUT",
+            "PROVIDER_ERROR"
+          ],
+          "title": "NLPResultStatus",
+          "type": "string"
+        },
+        "NonManualSignalMetadata": {
+          "additionalProperties": false,
+          "description": "Optional CV-supplied non-manual signal metadata accompanying sign tokens.",
+          "properties": {
+            "eyebrows": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eyebrows"
+            },
+            "head_movement": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Movement"
+            },
+            "mouth_pattern": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mouth Pattern"
+            },
+            "eye_gaze": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eye Gaze"
+            },
+            "body_lean": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body Lean"
+            },
+            "negation_cue": {
+              "default": false,
+              "title": "Negation Cue",
+              "type": "boolean"
+            },
+            "question_cue": {
+              "default": false,
+              "title": "Question Cue",
+              "type": "boolean"
+            }
+          },
+          "title": "NonManualSignalMetadata",
+          "type": "object"
+        },
+        "NormalizedGlossToken": {
+          "additionalProperties": false,
+          "description": "Single normalized gloss token retaining original surface form and timing.",
+          "properties": {
+            "index": {
+              "minimum": 0,
+              "title": "Index",
+              "type": "integer"
+            },
+            "original_gloss": {
+              "title": "Original Gloss",
+              "type": "string"
+            },
+            "normalized_gloss": {
+              "title": "Normalized Gloss",
+              "type": "string"
+            },
+            "lookup_key": {
+              "title": "Lookup Key",
+              "type": "string"
+            },
+            "sign_language": {
+              "$ref": "#/$defs/SignLanguage"
+            },
+            "confidence": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Confidence",
+              "type": "number"
+            },
+            "start_ms": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Start Ms"
+            },
+            "end_ms": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "End Ms"
+            },
+            "top_k": {
+              "items": {
+                "$ref": "#/$defs/GlossCandidate"
+              },
+              "title": "Top K",
+              "type": "array"
+            }
+          },
+          "required": [
+            "index",
+            "original_gloss",
+            "normalized_gloss",
+            "lookup_key",
+            "sign_language",
+            "confidence"
+          ],
+          "title": "NormalizedGlossToken",
+          "type": "object"
+        },
+        "ProcessedGlossSequence": {
+          "additionalProperties": false,
+          "description": "Structured output from GlossProcessor preserving full CV source traceability.",
+          "properties": {
+            "request_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Request Id"
+            },
+            "session_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Session Id"
+            },
+            "model_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Model Id"
+            },
+            "model_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Model Version"
+            },
+            "sign_language": {
+              "$ref": "#/$defs/SignLanguage"
+            },
+            "is_research_only": {
+              "default": false,
+              "title": "Is Research Only",
+              "type": "boolean"
+            },
+            "is_continuous_sequence": {
+              "default": false,
+              "title": "Is Continuous Sequence",
+              "type": "boolean"
+            },
+            "units": {
+              "items": {
+                "$ref": "#/$defs/ProcessedGlossUnit"
+              },
+              "title": "Units",
+              "type": "array"
+            },
+            "normalized_tokens": {
+              "items": {
+                "$ref": "#/$defs/NormalizedGlossToken"
+              },
+              "title": "Normalized Tokens",
+              "type": "array"
+            },
+            "unknown_tokens": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unknown Tokens",
+              "type": "array"
+            },
+            "low_confidence_tokens": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Low Confidence Tokens",
+              "type": "array"
+            },
+            "malformed_tokens": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Malformed Tokens",
+              "type": "array"
+            },
+            "repetition_run_count": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Repetition Run Count",
+              "type": "integer"
+            },
+            "sequence_integrity_warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Sequence Integrity Warnings",
+              "type": "array"
+            },
+            "is_valid_sequence": {
+              "default": true,
+              "title": "Is Valid Sequence",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sign_language"
+          ],
+          "title": "ProcessedGlossSequence",
+          "type": "object"
+        },
+        "ProcessedGlossUnit": {
+          "additionalProperties": false,
+          "description": "Enriched gloss unit keeping original prediction trace, alternatives, repetition, and flags.",
+          "properties": {
+            "index": {
+              "minimum": 0,
+              "title": "Index",
+              "type": "integer"
+            },
+            "token": {
+              "$ref": "#/$defs/NormalizedGlossToken"
+            },
+            "alternative_lookup_keys": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Alternative Lookup Keys",
+              "type": "array"
+            },
+            "repetition_count": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Repetition Count",
+              "type": "integer"
+            },
+            "is_repeated_occurrence": {
+              "default": false,
+              "title": "Is Repeated Occurrence",
+              "type": "boolean"
+            },
+            "repetition_preserved": {
+              "default": true,
+              "title": "Repetition Preserved",
+              "type": "boolean"
+            },
+            "meets_confidence_threshold": {
+              "default": true,
+              "title": "Meets Confidence Threshold",
+              "type": "boolean"
+            },
+            "is_known_vocabulary": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Is Known Vocabulary"
+            },
+            "vocabulary_state": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Vocabulary State"
+            },
+            "non_manual_metadata": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NonManualSignalMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "index",
+            "token"
+          ],
+          "title": "ProcessedGlossUnit",
+          "type": "object"
+        },
+        "SemanticConceptRef": {
+          "additionalProperties": false,
+          "description": "Single concept reference tied explicitly to provenance or marked unsupported.",
+          "properties": {
+            "concept_id": {
+              "title": "Concept Id",
+              "type": "string"
+            },
+            "canonical_name": {
+              "title": "Canonical Name",
+              "type": "string"
+            },
+            "source_token": {
+              "title": "Source Token",
+              "type": "string"
+            },
+            "verified": {
+              "default": false,
+              "title": "Verified",
+              "type": "boolean"
+            },
+            "verification_state": {
+              "default": "unverified",
+              "title": "Verification State",
+              "type": "string"
+            },
+            "evidence_provenance": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EvidenceProvenance"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "spoken_equivalents": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Spoken Equivalents",
+              "type": "object"
+            }
+          },
+          "required": [
+            "concept_id",
+            "canonical_name",
+            "source_token"
+          ],
+          "title": "SemanticConceptRef",
+          "type": "object"
+        },
+        "SemanticEntity": {
+          "additionalProperties": false,
+          "description": "Structured entity extracted from text or verified concept slots.",
+          "properties": {
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "entity_type": {
+              "title": "Entity Type",
+              "type": "string"
+            },
+            "normalized_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Normalized Value"
+            }
+          },
+          "required": [
+            "text",
+            "entity_type"
+          ],
+          "title": "SemanticEntity",
+          "type": "object"
+        },
+        "SemanticIntent": {
+          "description": "High-level communicative intent recognized in the semantic layer.",
+          "enum": [
+            "statement",
+            "question",
+            "greeting",
+            "request",
+            "negation",
+            "unknown"
+          ],
+          "title": "SemanticIntent",
+          "type": "string"
+        },
+        "SemanticRepresentation": {
+          "additionalProperties": false,
+          "description": "Intermediate typed semantic meaning bridging CV glosses / text and final surface form.",
+          "properties": {
+            "schema_version": {
+              "default": "1.0.0",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "sign_language": {
+              "$ref": "#/$defs/SignLanguage"
+            },
+            "spoken_language": {
+              "$ref": "#/$defs/SpokenLanguage"
+            },
+            "direction": {
+              "$ref": "#/$defs/TranslationDirection"
+            },
+            "source_gloss_sequence": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Gloss Sequence",
+              "type": "array"
+            },
+            "source_text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Text"
+            },
+            "intent": {
+              "$ref": "#/$defs/SemanticIntent",
+              "default": "unknown"
+            },
+            "concepts": {
+              "items": {
+                "$ref": "#/$defs/SemanticConceptRef"
+              },
+              "title": "Concepts",
+              "type": "array"
+            },
+            "entities": {
+              "items": {
+                "$ref": "#/$defs/SemanticEntity"
+              },
+              "title": "Entities",
+              "type": "array"
+            },
+            "attributes": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Attributes",
+              "type": "object"
+            },
+            "relationships": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Relationships",
+              "type": "array"
+            },
+            "negated": {
+              "default": false,
+              "title": "Negated",
+              "type": "boolean"
+            },
+            "question_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Question Type"
+            },
+            "time_references": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Time References",
+              "type": "array"
+            },
+            "quantities": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Quantities",
+              "type": "array"
+            },
+            "directional_notes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Directional Notes",
+              "type": "array"
+            },
+            "non_manual_signals": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NonManualSignalMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "temporal_order": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Temporal Order",
+              "type": "array"
+            },
+            "context_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Context Refs",
+              "type": "array"
+            },
+            "resolved_concept_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Resolved Concept Ids",
+              "type": "array"
+            },
+            "evidence_references": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence References",
+              "type": "array"
+            },
+            "unsupported_concepts": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unsupported Concepts",
+              "type": "array"
+            },
+            "uncertainty_reasons": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Uncertainty Reasons",
+              "type": "array"
+            },
+            "confidence": {
+              "$ref": "#/$defs/ConfidenceBreakdown"
+            },
+            "interpretation_status": {
+              "$ref": "#/$defs/InterpretationStatus",
+              "default": "unsupported"
+            },
+            "llm_proposed_only": {
+              "default": false,
+              "title": "Llm Proposed Only",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sign_language",
+            "spoken_language",
+            "direction"
+          ],
+          "title": "SemanticRepresentation",
+          "type": "object"
+        },
+        "SeparatedConfidenceReport": {
+          "additionalProperties": false,
+          "description": "Explicitly keeps CV model confidence, lexical evidence, grounding, and release apart.",
+          "properties": {
+            "model_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Model Confidence"
+            },
+            "lexical_match_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lexical Match Confidence"
+            },
+            "evidence_support_ratio": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Evidence Support Ratio",
+              "type": "number"
+            },
+            "semantic_validation_status": {
+              "default": "unverified",
+              "title": "Semantic Validation Status",
+              "type": "string"
+            },
+            "final_release_status": {
+              "default": "unapproved_until_verified_dataset_and_human_signoff",
+              "title": "Final Release Status",
+              "type": "string"
+            },
+            "calibration_note": {
+              "default": "LLM likelihood is never reported as calibrated confidence.",
+              "title": "Calibration Note",
+              "type": "string"
+            }
+          },
+          "title": "SeparatedConfidenceReport",
+          "type": "object"
+        },
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        },
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        },
+        "TTSHandoffPayload": {
+          "additionalProperties": false,
+          "description": "Speech-engine-agnostic Text-to-Speech handoff contract.",
+          "properties": {
+            "schema_version": {
+              "default": "1.0.0",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "final_text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Final Text"
+            },
+            "locale": {
+              "$ref": "#/$defs/SpokenLanguage"
+            },
+            "voice_style_hint": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Voice Style Hint"
+            },
+            "sentence_segments": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Sentence Segments",
+              "type": "array"
+            },
+            "pronunciation_metadata": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Pronunciation Metadata"
+            },
+            "translation_status": {
+              "title": "Translation Status",
+              "type": "string"
+            },
+            "speakable": {
+              "default": false,
+              "title": "Speakable",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "locale",
+            "translation_status"
+          ],
+          "title": "TTSHandoffPayload",
+          "type": "object"
+        },
+        "TranslationDirection": {
+          "description": "Bidirectional translation modes.",
+          "enum": [
+            "sign_to_speech",
+            "speech_to_sign"
+          ],
+          "title": "TranslationDirection",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Comprehensive Sign-to-Text NLP response with Semantic IR, Confidence Breakdown & TTS IR.",
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session Id"
+        },
+        "sign_language": {
+          "$ref": "#/$defs/SignLanguage"
+        },
+        "target_spoken_language": {
+          "$ref": "#/$defs/SpokenLanguage"
+        },
+        "status": {
+          "$ref": "#/$defs/NLPResultStatus"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "translated_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Translated Text"
+        },
+        "processed_glosses": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessedGlossSequence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "semantic_representation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SemanticRepresentation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tts_handoff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TTSHandoffPayload"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "confidence_report": {
+          "$ref": "#/$defs/SeparatedConfidenceReport"
+        },
+        "evidence_references": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence References",
+          "type": "array"
+        },
+        "unsupported_concepts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Concepts",
+          "type": "array"
+        },
+        "uncertainty_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Uncertainty Reasons",
+          "type": "array"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "sign_language",
+        "target_spoken_language",
+        "status",
+        "confidence_report",
+        "detail"
+      ],
+      "title": "SignToTextNLPResponse",
+      "type": "object"
+    },
+    "TextToSignRequest": {
+      "$defs": {
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        },
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Typed request payload for Text-to-Sign translation.",
+      "properties": {
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session Id"
+        },
+        "source_text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Source Text",
+          "type": "string"
+        },
+        "sign_language": {
+          "$ref": "#/$defs/SignLanguage",
+          "default": "ESL"
+        },
+        "spoken_language": {
+          "$ref": "#/$defs/SpokenLanguage",
+          "default": "ar-EG"
+        },
+        "is_research_only": {
+          "default": false,
+          "title": "Is Research Only",
+          "type": "boolean"
+        },
+        "use_context": {
+          "default": false,
+          "title": "Use Context",
+          "type": "boolean"
+        },
+        "auto_detect_language": {
+          "default": false,
+          "title": "Auto Detect Language",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "source_text"
+      ],
+      "title": "TextToSignRequest",
+      "type": "object"
+    },
+    "TextToSignResponse": {
+      "$defs": {
+        "AvatarPayload": {
+          "additionalProperties": false,
+          "description": "Three.js-independent Avatar handoff IR strictly gating playback on verified sign assets.",
+          "properties": {
+            "schema_version": {
+              "default": "1.0.0",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "sequence_id": {
+              "title": "Sequence Id",
+              "type": "string"
+            },
+            "sign_language": {
+              "$ref": "#/$defs/SignLanguage"
+            },
+            "grammar_template_applied": {
+              "title": "Grammar Template Applied",
+              "type": "string"
+            },
+            "sign_units": {
+              "items": {
+                "$ref": "#/$defs/AvatarSignUnit"
+              },
+              "title": "Sign Units",
+              "type": "array"
+            },
+            "missing_asset_concepts": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Missing Asset Concepts",
+              "type": "array"
+            },
+            "unsupported_concepts": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unsupported Concepts",
+              "type": "array"
+            },
+            "alternatives": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Alternatives",
+              "type": "array"
+            },
+            "sequence_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Sequence Confidence"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "playable": {
+              "default": false,
+              "title": "Playable",
+              "type": "boolean"
+            },
+            "validation_status": {
+              "$ref": "#/$defs/AvatarValidationStatus",
+              "default": "unavailable_no_verified_signs"
+            }
+          },
+          "required": [
+            "sequence_id",
+            "sign_language",
+            "grammar_template_applied"
+          ],
+          "title": "AvatarPayload",
+          "type": "object"
+        },
+        "AvatarSignUnit": {
+          "additionalProperties": false,
+          "description": "Single ordered sign unit in an implementation-independent 3D Avatar sequence.",
+          "properties": {
+            "order_index": {
+              "minimum": 0,
+              "title": "Order Index",
+              "type": "integer"
+            },
+            "concept_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Concept Id"
+            },
+            "gloss": {
+              "title": "Gloss",
+              "type": "string"
+            },
+            "sign_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Sign Asset Id"
+            },
+            "is_verified_asset": {
+              "default": false,
+              "title": "Is Verified Asset",
+              "type": "boolean"
+            },
+            "duration_hint_ms": {
+              "default": 800,
+              "maximum": 10000,
+              "minimum": 100,
+              "title": "Duration Hint Ms",
+              "type": "integer"
+            },
+            "start_ms": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Start Ms",
+              "type": "integer"
+            },
+            "end_ms": {
+              "default": 800,
+              "minimum": 0,
+              "title": "End Ms",
+              "type": "integer"
+            },
+            "non_manual_instructions": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NonManualInstruction"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "source_tokens": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Tokens",
+              "type": "array"
+            }
+          },
+          "required": [
+            "order_index",
+            "gloss"
+          ],
+          "title": "AvatarSignUnit",
+          "type": "object"
+        },
+        "AvatarValidationStatus": {
+          "description": "Validation outcome for Avatar playback eligibility.",
+          "enum": [
+            "playable_verified",
+            "partial_missing_assets",
+            "unavailable_no_verified_signs",
+            "invalid_unverified_signs"
+          ],
+          "title": "AvatarValidationStatus",
+          "type": "string"
+        },
+        "ConfidenceBreakdown": {
+          "additionalProperties": false,
+          "description": "Separates CV, lexical match, evidence support, validation, and release status.",
+          "properties": {
+            "model_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Model Confidence"
+            },
+            "lexical_match_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lexical Match Confidence"
+            },
+            "evidence_support_ratio": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Evidence Support Ratio",
+              "type": "number"
+            },
+            "semantic_validation_status": {
+              "$ref": "#/$defs/InterpretationStatus",
+              "default": "unsupported"
+            },
+            "release_status": {
+              "default": "unapproved_for_production_without_verified_lexicon",
+              "title": "Release Status",
+              "type": "string"
+            },
+            "calibration_status": {
+              "default": "uncalibrated",
+              "title": "Calibration Status",
+              "type": "string"
+            }
+          },
+          "title": "ConfidenceBreakdown",
+          "type": "object"
+        },
+        "EvidenceProvenance": {
+          "additionalProperties": false,
+          "description": "Per-entry dataset/license provenance within a controlled lexicon bundle.",
+          "properties": {
+            "source_dataset": {
+              "minLength": 1,
+              "title": "Source Dataset",
+              "type": "string"
+            },
+            "dataset_version": {
+              "minLength": 1,
+              "title": "Dataset Version",
+              "type": "string"
+            },
+            "lexicon_version": {
+              "minLength": 1,
+              "title": "Lexicon Version",
+              "type": "string"
+            },
+            "license_id": {
+              "minLength": 1,
+              "title": "License Id",
+              "type": "string"
+            },
+            "dialect": {
+              "minLength": 1,
+              "title": "Dialect",
+              "type": "string"
+            },
+            "source_type": {
+              "enum": [
+                "curated_lexicon",
+                "annotated_corpus",
+                "test_fixture"
+              ],
+              "title": "Source Type",
+              "type": "string"
+            },
+            "verified_by": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Verified By"
+            },
+            "verified_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Verified At"
+            },
+            "evidence_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Evidence Uri"
+            },
+            "license_restrictions": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "License Restrictions"
+            },
+            "reviewer_notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Reviewer Notes"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "adr_001_compliant": {
+              "default": true,
+              "title": "Adr 001 Compliant",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source_dataset",
+            "dataset_version",
+            "lexicon_version",
+            "license_id",
+            "dialect",
+            "source_type"
+          ],
+          "title": "EvidenceProvenance",
+          "type": "object"
+        },
+        "InterpretationStatus": {
+          "description": "Semantic grounding status separating LLM proposals from verified concepts.",
+          "enum": [
+            "verified",
+            "partial",
+            "uncertain",
+            "unsupported"
+          ],
+          "title": "InterpretationStatus",
+          "type": "string"
+        },
+        "LanguageDetectionResult": {
+          "additionalProperties": false,
+          "description": "Explicitly uncertain automatic script/language detection result.",
+          "properties": {
+            "detected_language": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SpokenLanguage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "detection_method": {
+              "title": "Detection Method",
+              "type": "string"
+            },
+            "confidence": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Confidence",
+              "type": "number"
+            },
+            "is_guaranteed": {
+              "default": false,
+              "title": "Is Guaranteed",
+              "type": "boolean"
+            },
+            "is_mixed_script": {
+              "default": false,
+              "title": "Is Mixed Script",
+              "type": "boolean"
+            },
+            "uncertainty_reasons": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Uncertainty Reasons",
+              "type": "array"
+            }
+          },
+          "required": [
+            "detection_method",
+            "confidence"
+          ],
+          "title": "LanguageDetectionResult",
+          "type": "object"
+        },
+        "LinguisticAnalysisResult": {
+          "additionalProperties": false,
+          "description": "Structured analysis separating normalization, dialect cues, intent, and slots.",
+          "properties": {
+            "original_text": {
+              "title": "Original Text",
+              "type": "string"
+            },
+            "display_text": {
+              "title": "Display Text",
+              "type": "string"
+            },
+            "search_text": {
+              "title": "Search Text",
+              "type": "string"
+            },
+            "tokens": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Tokens",
+              "type": "array"
+            },
+            "sentences": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Sentences",
+              "type": "array"
+            },
+            "detected_dialect_markers": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Detected Dialect Markers",
+              "type": "array"
+            },
+            "intent": {
+              "$ref": "#/$defs/SemanticIntent",
+              "default": "statement"
+            },
+            "negated": {
+              "default": false,
+              "title": "Negated",
+              "type": "boolean"
+            },
+            "is_question": {
+              "default": false,
+              "title": "Is Question",
+              "type": "boolean"
+            },
+            "question_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Question Type"
+            },
+            "quantities": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Quantities",
+              "type": "array"
+            },
+            "time_references": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Time References",
+              "type": "array"
+            },
+            "named_entities": {
+              "items": {
+                "$ref": "#/$defs/SemanticEntity"
+              },
+              "title": "Named Entities",
+              "type": "array"
+            },
+            "content_tokens": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Content Tokens",
+              "type": "array"
+            },
+            "morphology": {
+              "$ref": "#/$defs/MorphologyResult"
+            }
+          },
+          "required": [
+            "original_text",
+            "display_text",
+            "search_text",
+            "morphology"
+          ],
+          "title": "LinguisticAnalysisResult",
+          "type": "object"
+        },
+        "MorphologyResult": {
+          "additionalProperties": false,
+          "description": "Output of morphological analysis or documented fallback.",
+          "properties": {
+            "backend_name": {
+              "title": "Backend Name",
+              "type": "string"
+            },
+            "lemmas": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Lemmas",
+              "type": "array"
+            },
+            "degraded": {
+              "default": false,
+              "title": "Degraded",
+              "type": "boolean"
+            },
+            "degraded_capabilities": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Degraded Capabilities",
+              "type": "array"
+            }
+          },
+          "required": [
+            "backend_name"
+          ],
+          "title": "MorphologyResult",
+          "type": "object"
+        },
+        "NLPResultStatus": {
+          "description": "Canonical result statuses for extended NLP v1 endpoints.",
+          "enum": [
+            "SUCCESS",
+            "PARTIAL",
+            "UNCERTAIN",
+            "UNSUPPORTED",
+            "NOT_CONFIGURED",
+            "INVALID_INPUT",
+            "PROVIDER_ERROR"
+          ],
+          "title": "NLPResultStatus",
+          "type": "string"
+        },
+        "NonManualInstruction": {
+          "additionalProperties": false,
+          "description": "Abstract linguistic non-manual markers (no skeletal/joint coordinates).",
+          "properties": {
+            "eyebrow_cue": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eyebrow Cue"
+            },
+            "head_cue": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Cue"
+            },
+            "negation_headshake": {
+              "default": false,
+              "title": "Negation Headshake",
+              "type": "boolean"
+            },
+            "question_brow_cue": {
+              "default": false,
+              "title": "Question Brow Cue",
+              "type": "boolean"
+            }
+          },
+          "title": "NonManualInstruction",
+          "type": "object"
+        },
+        "NonManualSignalMetadata": {
+          "additionalProperties": false,
+          "description": "Optional CV-supplied non-manual signal metadata accompanying sign tokens.",
+          "properties": {
+            "eyebrows": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eyebrows"
+            },
+            "head_movement": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Movement"
+            },
+            "mouth_pattern": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mouth Pattern"
+            },
+            "eye_gaze": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eye Gaze"
+            },
+            "body_lean": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body Lean"
+            },
+            "negation_cue": {
+              "default": false,
+              "title": "Negation Cue",
+              "type": "boolean"
+            },
+            "question_cue": {
+              "default": false,
+              "title": "Question Cue",
+              "type": "boolean"
+            }
+          },
+          "title": "NonManualSignalMetadata",
+          "type": "object"
+        },
+        "SemanticConceptRef": {
+          "additionalProperties": false,
+          "description": "Single concept reference tied explicitly to provenance or marked unsupported.",
+          "properties": {
+            "concept_id": {
+              "title": "Concept Id",
+              "type": "string"
+            },
+            "canonical_name": {
+              "title": "Canonical Name",
+              "type": "string"
+            },
+            "source_token": {
+              "title": "Source Token",
+              "type": "string"
+            },
+            "verified": {
+              "default": false,
+              "title": "Verified",
+              "type": "boolean"
+            },
+            "verification_state": {
+              "default": "unverified",
+              "title": "Verification State",
+              "type": "string"
+            },
+            "evidence_provenance": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EvidenceProvenance"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "spoken_equivalents": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Spoken Equivalents",
+              "type": "object"
+            }
+          },
+          "required": [
+            "concept_id",
+            "canonical_name",
+            "source_token"
+          ],
+          "title": "SemanticConceptRef",
+          "type": "object"
+        },
+        "SemanticEntity": {
+          "additionalProperties": false,
+          "description": "Structured entity extracted from text or verified concept slots.",
+          "properties": {
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "entity_type": {
+              "title": "Entity Type",
+              "type": "string"
+            },
+            "normalized_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Normalized Value"
+            }
+          },
+          "required": [
+            "text",
+            "entity_type"
+          ],
+          "title": "SemanticEntity",
+          "type": "object"
+        },
+        "SemanticIntent": {
+          "description": "High-level communicative intent recognized in the semantic layer.",
+          "enum": [
+            "statement",
+            "question",
+            "greeting",
+            "request",
+            "negation",
+            "unknown"
+          ],
+          "title": "SemanticIntent",
+          "type": "string"
+        },
+        "SemanticRepresentation": {
+          "additionalProperties": false,
+          "description": "Intermediate typed semantic meaning bridging CV glosses / text and final surface form.",
+          "properties": {
+            "schema_version": {
+              "default": "1.0.0",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "sign_language": {
+              "$ref": "#/$defs/SignLanguage"
+            },
+            "spoken_language": {
+              "$ref": "#/$defs/SpokenLanguage"
+            },
+            "direction": {
+              "$ref": "#/$defs/TranslationDirection"
+            },
+            "source_gloss_sequence": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Gloss Sequence",
+              "type": "array"
+            },
+            "source_text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Text"
+            },
+            "intent": {
+              "$ref": "#/$defs/SemanticIntent",
+              "default": "unknown"
+            },
+            "concepts": {
+              "items": {
+                "$ref": "#/$defs/SemanticConceptRef"
+              },
+              "title": "Concepts",
+              "type": "array"
+            },
+            "entities": {
+              "items": {
+                "$ref": "#/$defs/SemanticEntity"
+              },
+              "title": "Entities",
+              "type": "array"
+            },
+            "attributes": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Attributes",
+              "type": "object"
+            },
+            "relationships": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Relationships",
+              "type": "array"
+            },
+            "negated": {
+              "default": false,
+              "title": "Negated",
+              "type": "boolean"
+            },
+            "question_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Question Type"
+            },
+            "time_references": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Time References",
+              "type": "array"
+            },
+            "quantities": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Quantities",
+              "type": "array"
+            },
+            "directional_notes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Directional Notes",
+              "type": "array"
+            },
+            "non_manual_signals": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NonManualSignalMetadata"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "temporal_order": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Temporal Order",
+              "type": "array"
+            },
+            "context_refs": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Context Refs",
+              "type": "array"
+            },
+            "resolved_concept_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Resolved Concept Ids",
+              "type": "array"
+            },
+            "evidence_references": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Evidence References",
+              "type": "array"
+            },
+            "unsupported_concepts": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unsupported Concepts",
+              "type": "array"
+            },
+            "uncertainty_reasons": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Uncertainty Reasons",
+              "type": "array"
+            },
+            "confidence": {
+              "$ref": "#/$defs/ConfidenceBreakdown"
+            },
+            "interpretation_status": {
+              "$ref": "#/$defs/InterpretationStatus",
+              "default": "unsupported"
+            },
+            "llm_proposed_only": {
+              "default": false,
+              "title": "Llm Proposed Only",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sign_language",
+            "spoken_language",
+            "direction"
+          ],
+          "title": "SemanticRepresentation",
+          "type": "object"
+        },
+        "SeparatedConfidenceReport": {
+          "additionalProperties": false,
+          "description": "Explicitly keeps CV model confidence, lexical evidence, grounding, and release apart.",
+          "properties": {
+            "model_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Model Confidence"
+            },
+            "lexical_match_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lexical Match Confidence"
+            },
+            "evidence_support_ratio": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Evidence Support Ratio",
+              "type": "number"
+            },
+            "semantic_validation_status": {
+              "default": "unverified",
+              "title": "Semantic Validation Status",
+              "type": "string"
+            },
+            "final_release_status": {
+              "default": "unapproved_until_verified_dataset_and_human_signoff",
+              "title": "Final Release Status",
+              "type": "string"
+            },
+            "calibration_note": {
+              "default": "LLM likelihood is never reported as calibrated confidence.",
+              "title": "Calibration Note",
+              "type": "string"
+            }
+          },
+          "title": "SeparatedConfidenceReport",
+          "type": "object"
+        },
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        },
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        },
+        "TranslationDirection": {
+          "description": "Bidirectional translation modes.",
+          "enum": [
+            "sign_to_speech",
+            "speech_to_sign"
+          ],
+          "title": "TranslationDirection",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Typed response payload returning sign grammar order, semantic IR, and Avatar IR.",
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session Id"
+        },
+        "sign_language": {
+          "$ref": "#/$defs/SignLanguage"
+        },
+        "spoken_language": {
+          "$ref": "#/$defs/SpokenLanguage"
+        },
+        "status": {
+          "$ref": "#/$defs/NLPResultStatus"
+        },
+        "language_detection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LanguageDetectionResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "analysis": {
+          "$ref": "#/$defs/LinguisticAnalysisResult"
+        },
+        "semantic_representation": {
+          "$ref": "#/$defs/SemanticRepresentation"
+        },
+        "avatar_payload": {
+          "$ref": "#/$defs/AvatarPayload"
+        },
+        "confidence_report": {
+          "$ref": "#/$defs/SeparatedConfidenceReport"
+        },
+        "unsupported_tokens": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Tokens",
+          "type": "array"
+        },
+        "missing_sign_assets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Sign Assets",
+          "type": "array"
+        },
+        "uncertainty_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Uncertainty Reasons",
+          "type": "array"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "sign_language",
+        "spoken_language",
+        "status",
+        "analysis",
+        "semantic_representation",
+        "avatar_payload",
+        "confidence_report",
+        "detail"
+      ],
+      "title": "TextToSignResponse",
+      "type": "object"
+    },
+    "SemanticRepresentation": {
+      "$defs": {
+        "ConfidenceBreakdown": {
+          "additionalProperties": false,
+          "description": "Separates CV, lexical match, evidence support, validation, and release status.",
+          "properties": {
+            "model_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Model Confidence"
+            },
+            "lexical_match_confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lexical Match Confidence"
+            },
+            "evidence_support_ratio": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Evidence Support Ratio",
+              "type": "number"
+            },
+            "semantic_validation_status": {
+              "$ref": "#/$defs/InterpretationStatus",
+              "default": "unsupported"
+            },
+            "release_status": {
+              "default": "unapproved_for_production_without_verified_lexicon",
+              "title": "Release Status",
+              "type": "string"
+            },
+            "calibration_status": {
+              "default": "uncalibrated",
+              "title": "Calibration Status",
+              "type": "string"
+            }
+          },
+          "title": "ConfidenceBreakdown",
+          "type": "object"
+        },
+        "EvidenceProvenance": {
+          "additionalProperties": false,
+          "description": "Per-entry dataset/license provenance within a controlled lexicon bundle.",
+          "properties": {
+            "source_dataset": {
+              "minLength": 1,
+              "title": "Source Dataset",
+              "type": "string"
+            },
+            "dataset_version": {
+              "minLength": 1,
+              "title": "Dataset Version",
+              "type": "string"
+            },
+            "lexicon_version": {
+              "minLength": 1,
+              "title": "Lexicon Version",
+              "type": "string"
+            },
+            "license_id": {
+              "minLength": 1,
+              "title": "License Id",
+              "type": "string"
+            },
+            "dialect": {
+              "minLength": 1,
+              "title": "Dialect",
+              "type": "string"
+            },
+            "source_type": {
+              "enum": [
+                "curated_lexicon",
+                "annotated_corpus",
+                "test_fixture"
+              ],
+              "title": "Source Type",
+              "type": "string"
+            },
+            "verified_by": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Verified By"
+            },
+            "verified_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Verified At"
+            },
+            "evidence_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Evidence Uri"
+            },
+            "license_restrictions": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "License Restrictions"
+            },
+            "reviewer_notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Reviewer Notes"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "adr_001_compliant": {
+              "default": true,
+              "title": "Adr 001 Compliant",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source_dataset",
+            "dataset_version",
+            "lexicon_version",
+            "license_id",
+            "dialect",
+            "source_type"
+          ],
+          "title": "EvidenceProvenance",
+          "type": "object"
+        },
+        "InterpretationStatus": {
+          "description": "Semantic grounding status separating LLM proposals from verified concepts.",
+          "enum": [
+            "verified",
+            "partial",
+            "uncertain",
+            "unsupported"
+          ],
+          "title": "InterpretationStatus",
+          "type": "string"
+        },
+        "NonManualSignalMetadata": {
+          "additionalProperties": false,
+          "description": "Optional CV-supplied non-manual signal metadata accompanying sign tokens.",
+          "properties": {
+            "eyebrows": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eyebrows"
+            },
+            "head_movement": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Movement"
+            },
+            "mouth_pattern": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mouth Pattern"
+            },
+            "eye_gaze": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eye Gaze"
+            },
+            "body_lean": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Body Lean"
+            },
+            "negation_cue": {
+              "default": false,
+              "title": "Negation Cue",
+              "type": "boolean"
+            },
+            "question_cue": {
+              "default": false,
+              "title": "Question Cue",
+              "type": "boolean"
+            }
+          },
+          "title": "NonManualSignalMetadata",
+          "type": "object"
+        },
+        "SemanticConceptRef": {
+          "additionalProperties": false,
+          "description": "Single concept reference tied explicitly to provenance or marked unsupported.",
+          "properties": {
+            "concept_id": {
+              "title": "Concept Id",
+              "type": "string"
+            },
+            "canonical_name": {
+              "title": "Canonical Name",
+              "type": "string"
+            },
+            "source_token": {
+              "title": "Source Token",
+              "type": "string"
+            },
+            "verified": {
+              "default": false,
+              "title": "Verified",
+              "type": "boolean"
+            },
+            "verification_state": {
+              "default": "unverified",
+              "title": "Verification State",
+              "type": "string"
+            },
+            "evidence_provenance": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EvidenceProvenance"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "spoken_equivalents": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Spoken Equivalents",
+              "type": "object"
+            }
+          },
+          "required": [
+            "concept_id",
+            "canonical_name",
+            "source_token"
+          ],
+          "title": "SemanticConceptRef",
+          "type": "object"
+        },
+        "SemanticEntity": {
+          "additionalProperties": false,
+          "description": "Structured entity extracted from text or verified concept slots.",
+          "properties": {
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "entity_type": {
+              "title": "Entity Type",
+              "type": "string"
+            },
+            "normalized_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Normalized Value"
+            }
+          },
+          "required": [
+            "text",
+            "entity_type"
+          ],
+          "title": "SemanticEntity",
+          "type": "object"
+        },
+        "SemanticIntent": {
+          "description": "High-level communicative intent recognized in the semantic layer.",
+          "enum": [
+            "statement",
+            "question",
+            "greeting",
+            "request",
+            "negation",
+            "unknown"
+          ],
+          "title": "SemanticIntent",
+          "type": "string"
+        },
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        },
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        },
+        "TranslationDirection": {
+          "description": "Bidirectional translation modes.",
+          "enum": [
+            "sign_to_speech",
+            "speech_to_sign"
+          ],
+          "title": "TranslationDirection",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Intermediate typed semantic meaning bridging CV glosses / text and final surface form.",
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sign_language": {
+          "$ref": "#/$defs/SignLanguage"
+        },
+        "spoken_language": {
+          "$ref": "#/$defs/SpokenLanguage"
+        },
+        "direction": {
+          "$ref": "#/$defs/TranslationDirection"
+        },
+        "source_gloss_sequence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Gloss Sequence",
+          "type": "array"
+        },
+        "source_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Text"
+        },
+        "intent": {
+          "$ref": "#/$defs/SemanticIntent",
+          "default": "unknown"
+        },
+        "concepts": {
+          "items": {
+            "$ref": "#/$defs/SemanticConceptRef"
+          },
+          "title": "Concepts",
+          "type": "array"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/$defs/SemanticEntity"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "attributes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Attributes",
+          "type": "object"
+        },
+        "relationships": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Relationships",
+          "type": "array"
+        },
+        "negated": {
+          "default": false,
+          "title": "Negated",
+          "type": "boolean"
+        },
+        "question_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Type"
+        },
+        "time_references": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Time References",
+          "type": "array"
+        },
+        "quantities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quantities",
+          "type": "array"
+        },
+        "directional_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Directional Notes",
+          "type": "array"
+        },
+        "non_manual_signals": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NonManualSignalMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "temporal_order": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Temporal Order",
+          "type": "array"
+        },
+        "context_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Context Refs",
+          "type": "array"
+        },
+        "resolved_concept_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resolved Concept Ids",
+          "type": "array"
+        },
+        "evidence_references": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence References",
+          "type": "array"
+        },
+        "unsupported_concepts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Concepts",
+          "type": "array"
+        },
+        "uncertainty_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Uncertainty Reasons",
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceBreakdown"
+        },
+        "interpretation_status": {
+          "$ref": "#/$defs/InterpretationStatus",
+          "default": "unsupported"
+        },
+        "llm_proposed_only": {
+          "default": false,
+          "title": "Llm Proposed Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sign_language",
+        "spoken_language",
+        "direction"
+      ],
+      "title": "SemanticRepresentation",
+      "type": "object"
+    },
+    "AvatarPayload": {
+      "$defs": {
+        "AvatarSignUnit": {
+          "additionalProperties": false,
+          "description": "Single ordered sign unit in an implementation-independent 3D Avatar sequence.",
+          "properties": {
+            "order_index": {
+              "minimum": 0,
+              "title": "Order Index",
+              "type": "integer"
+            },
+            "concept_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Concept Id"
+            },
+            "gloss": {
+              "title": "Gloss",
+              "type": "string"
+            },
+            "sign_asset_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Sign Asset Id"
+            },
+            "is_verified_asset": {
+              "default": false,
+              "title": "Is Verified Asset",
+              "type": "boolean"
+            },
+            "duration_hint_ms": {
+              "default": 800,
+              "maximum": 10000,
+              "minimum": 100,
+              "title": "Duration Hint Ms",
+              "type": "integer"
+            },
+            "start_ms": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Start Ms",
+              "type": "integer"
+            },
+            "end_ms": {
+              "default": 800,
+              "minimum": 0,
+              "title": "End Ms",
+              "type": "integer"
+            },
+            "non_manual_instructions": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NonManualInstruction"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "source_tokens": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Source Tokens",
+              "type": "array"
+            }
+          },
+          "required": [
+            "order_index",
+            "gloss"
+          ],
+          "title": "AvatarSignUnit",
+          "type": "object"
+        },
+        "AvatarValidationStatus": {
+          "description": "Validation outcome for Avatar playback eligibility.",
+          "enum": [
+            "playable_verified",
+            "partial_missing_assets",
+            "unavailable_no_verified_signs",
+            "invalid_unverified_signs"
+          ],
+          "title": "AvatarValidationStatus",
+          "type": "string"
+        },
+        "NonManualInstruction": {
+          "additionalProperties": false,
+          "description": "Abstract linguistic non-manual markers (no skeletal/joint coordinates).",
+          "properties": {
+            "eyebrow_cue": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Eyebrow Cue"
+            },
+            "head_cue": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Cue"
+            },
+            "negation_headshake": {
+              "default": false,
+              "title": "Negation Headshake",
+              "type": "boolean"
+            },
+            "question_brow_cue": {
+              "default": false,
+              "title": "Question Brow Cue",
+              "type": "boolean"
+            }
+          },
+          "title": "NonManualInstruction",
+          "type": "object"
+        },
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Three.js-independent Avatar handoff IR strictly gating playback on verified sign assets.",
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence_id": {
+          "title": "Sequence Id",
+          "type": "string"
+        },
+        "sign_language": {
+          "$ref": "#/$defs/SignLanguage"
+        },
+        "grammar_template_applied": {
+          "title": "Grammar Template Applied",
+          "type": "string"
+        },
+        "sign_units": {
+          "items": {
+            "$ref": "#/$defs/AvatarSignUnit"
+          },
+          "title": "Sign Units",
+          "type": "array"
+        },
+        "missing_asset_concepts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Asset Concepts",
+          "type": "array"
+        },
+        "unsupported_concepts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Concepts",
+          "type": "array"
+        },
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "sequence_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sequence Confidence"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "playable": {
+          "default": false,
+          "title": "Playable",
+          "type": "boolean"
+        },
+        "validation_status": {
+          "$ref": "#/$defs/AvatarValidationStatus",
+          "default": "unavailable_no_verified_signs"
+        }
+      },
+      "required": [
+        "sequence_id",
+        "sign_language",
+        "grammar_template_applied"
+      ],
+      "title": "AvatarPayload",
+      "type": "object"
+    },
+    "TTSHandoffPayload": {
+      "$defs": {
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Speech-engine-agnostic Text-to-Speech handoff contract.",
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "final_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Text"
+        },
+        "locale": {
+          "$ref": "#/$defs/SpokenLanguage"
+        },
+        "voice_style_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice Style Hint"
+        },
+        "sentence_segments": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sentence Segments",
+          "type": "array"
+        },
+        "pronunciation_metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pronunciation Metadata"
+        },
+        "translation_status": {
+          "title": "Translation Status",
+          "type": "string"
+        },
+        "speakable": {
+          "default": false,
+          "title": "Speakable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "locale",
+        "translation_status"
+      ],
+      "title": "TTSHandoffPayload",
+      "type": "object"
+    },
+    "NormalizeRequest": {
+      "$defs": {
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Input payload for POST /api/v1/nlp/normalize.",
+      "properties": {
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 5000,
+          "title": "Text",
+          "type": "string"
+        },
+        "language_hint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpokenLanguage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "include_language_detection": {
+          "default": false,
+          "title": "Include Language Detection",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "text"
+      ],
+      "title": "NormalizeRequest",
+      "type": "object"
+    },
+    "AnalyzeRequest": {
+      "$defs": {
+        "SpokenLanguage": {
+          "description": "Supported spoken/written language identifiers.",
+          "enum": [
+            "ar-EG",
+            "en",
+            "ar-MSA"
+          ],
+          "title": "SpokenLanguage",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Input payload for POST /api/v1/nlp/analyze.",
+      "properties": {
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "language_hint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpokenLanguage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "include_language_detection": {
+          "default": true,
+          "title": "Include Language Detection",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "text"
+      ],
+      "title": "AnalyzeRequest",
+      "type": "object"
+    },
+    "LinguisticAnalysisResult": {
+      "$defs": {
+        "MorphologyResult": {
+          "additionalProperties": false,
+          "description": "Output of morphological analysis or documented fallback.",
+          "properties": {
+            "backend_name": {
+              "title": "Backend Name",
+              "type": "string"
+            },
+            "lemmas": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Lemmas",
+              "type": "array"
+            },
+            "degraded": {
+              "default": false,
+              "title": "Degraded",
+              "type": "boolean"
+            },
+            "degraded_capabilities": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Degraded Capabilities",
+              "type": "array"
+            }
+          },
+          "required": [
+            "backend_name"
+          ],
+          "title": "MorphologyResult",
+          "type": "object"
+        },
+        "SemanticEntity": {
+          "additionalProperties": false,
+          "description": "Structured entity extracted from text or verified concept slots.",
+          "properties": {
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "entity_type": {
+              "title": "Entity Type",
+              "type": "string"
+            },
+            "normalized_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Normalized Value"
+            }
+          },
+          "required": [
+            "text",
+            "entity_type"
+          ],
+          "title": "SemanticEntity",
+          "type": "object"
+        },
+        "SemanticIntent": {
+          "description": "High-level communicative intent recognized in the semantic layer.",
+          "enum": [
+            "statement",
+            "question",
+            "greeting",
+            "request",
+            "negation",
+            "unknown"
+          ],
+          "title": "SemanticIntent",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Structured analysis separating normalization, dialect cues, intent, and slots.",
+      "properties": {
+        "original_text": {
+          "title": "Original Text",
+          "type": "string"
+        },
+        "display_text": {
+          "title": "Display Text",
+          "type": "string"
+        },
+        "search_text": {
+          "title": "Search Text",
+          "type": "string"
+        },
+        "tokens": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tokens",
+          "type": "array"
+        },
+        "sentences": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sentences",
+          "type": "array"
+        },
+        "detected_dialect_markers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Detected Dialect Markers",
+          "type": "array"
+        },
+        "intent": {
+          "$ref": "#/$defs/SemanticIntent",
+          "default": "statement"
+        },
+        "negated": {
+          "default": false,
+          "title": "Negated",
+          "type": "boolean"
+        },
+        "is_question": {
+          "default": false,
+          "title": "Is Question",
+          "type": "boolean"
+        },
+        "question_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Type"
+        },
+        "quantities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quantities",
+          "type": "array"
+        },
+        "time_references": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Time References",
+          "type": "array"
+        },
+        "named_entities": {
+          "items": {
+            "$ref": "#/$defs/SemanticEntity"
+          },
+          "title": "Named Entities",
+          "type": "array"
+        },
+        "content_tokens": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Content Tokens",
+          "type": "array"
+        },
+        "morphology": {
+          "$ref": "#/$defs/MorphologyResult"
+        }
+      },
+      "required": [
+        "original_text",
+        "display_text",
+        "search_text",
+        "morphology"
+      ],
+      "title": "LinguisticAnalysisResult",
+      "type": "object"
+    },
+    "NLPCapabilitiesResponse": {
+      "$defs": {
+        "ComponentReadiness": {
+          "additionalProperties": false,
+          "description": "Readiness status for an individual subsystem.",
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/ComponentStatus"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "detail"
+          ],
+          "title": "ComponentReadiness",
+          "type": "object"
+        },
+        "ComponentStatus": {
+          "description": "Explicit readiness state for backend sub-components and AI providers.",
+          "enum": [
+            "ready",
+            "not_configured",
+            "unavailable"
+          ],
+          "title": "ComponentStatus",
+          "type": "string"
+        },
+        "LanguageTrackCapability": {
+          "additionalProperties": false,
+          "description": "Granular readiness & governance summary per sign-language track.",
+          "properties": {
+            "sign_language": {
+              "$ref": "#/$defs/SignLanguage"
+            },
+            "tier": {
+              "title": "Tier",
+              "type": "string"
+            },
+            "verified_lexicon_available": {
+              "title": "Verified Lexicon Available",
+              "type": "boolean"
+            },
+            "lexicon_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lexicon Version"
+            },
+            "sign_to_text_operational": {
+              "title": "Sign To Text Operational",
+              "type": "boolean"
+            },
+            "text_to_sign_operational": {
+              "title": "Text To Sign Operational",
+              "type": "boolean"
+            },
+            "production_approved": {
+              "default": false,
+              "title": "Production Approved",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sign_language",
+            "tier",
+            "verified_lexicon_available",
+            "sign_to_text_operational",
+            "text_to_sign_operational"
+          ],
+          "title": "LanguageTrackCapability",
+          "type": "object"
+        },
+        "SignLanguage": {
+          "description": "Supported sign language identifiers with strict ArSL isolation.",
+          "enum": [
+            "ESL",
+            "ASL",
+            "ArSL"
+          ],
+          "title": "SignLanguage",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Honest subsystem capability & readiness report (never overclaims readiness).",
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "api_available": {
+          "default": true,
+          "title": "Api Available",
+          "type": "boolean"
+        },
+        "nlp_engine_configured": {
+          "title": "Nlp Engine Configured",
+          "type": "boolean"
+        },
+        "evidence_registry_available": {
+          "title": "Evidence Registry Available",
+          "type": "boolean"
+        },
+        "provider_status": {
+          "$ref": "#/$defs/ComponentReadiness"
+        },
+        "grounding_verifier_status": {
+          "$ref": "#/$defs/ComponentReadiness"
+        },
+        "optional_arabic_morphology_backend": {
+          "title": "Optional Arabic Morphology Backend",
+          "type": "string"
+        },
+        "language_tracks": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LanguageTrackCapability"
+          },
+          "title": "Language Tracks",
+          "type": "object"
+        },
+        "supported_endpoints": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supported Endpoints",
+          "type": "array"
+        },
+        "production_approved": {
+          "default": false,
+          "title": "Production Approved",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "timestamp",
+        "nlp_engine_configured",
+        "evidence_registry_available",
+        "provider_status",
+        "grounding_verifier_status",
+        "optional_arabic_morphology_backend",
+        "language_tracks",
+        "supported_endpoints"
+      ],
+      "title": "NLPCapabilitiesResponse",
+      "type": "object"
+    },
+    "NLPEvaluationReport": {
+      "$defs": {
+        "BenchmarkSummary": {
+          "additionalProperties": false,
+          "description": "Aggregate benchmark report enforcing policy thresholds and human sign-off.\n\nMetric semantics:\n- ``verified_hallucination_sample_count`` and ``hallucination_annotation_coverage``\n  report how many samples in ``sample_count`` carry independent human or NLI\n  hallucination verification; partial annotation never represents the unverified slice.\n- ``actual_hallucination_rate`` is computed solely over the independently verified\n  samples (``hallucinations / verified_hallucination_sample_count``) and is ``None``\n  when zero samples have independent verification.\n- ``false_acceptance_rate`` is ``false_acceptances / len(expected_abstentions)``—the\n  proportion of ``expect_abstention=True`` samples erroneously not abstained—and is\n  ``None`` when no expected-abstention samples exist in the evaluation set.",
+          "properties": {
+            "dataset_id": {
+              "minLength": 1,
+              "title": "Dataset Id",
+              "type": "string"
+            },
+            "dataset_version": {
+              "minLength": 1,
+              "title": "Dataset Version",
+              "type": "string"
+            },
+            "dataset_status": {
+              "$ref": "#/$defs/EvaluationDatasetStatus",
+              "default": "fixture_only"
+            },
+            "claims_production_readiness": {
+              "default": false,
+              "title": "Claims Production Readiness",
+              "type": "boolean"
+            },
+            "release_policy": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ReleaseThresholdPolicy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "sample_count": {
+              "ge": 1,
+              "title": "Sample Count",
+              "type": "integer"
+            },
+            "verified_hallucination_sample_count": {
+              "anyOf": [
+                {
+                  "ge": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of samples with independent human or NLI hallucination verification; partial annotation never represents the full evaluation dataset.",
+              "title": "Verified Hallucination Sample Count"
+            },
+            "hallucination_annotation_coverage": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Fraction of sample_count independently verified for hallucination (verified_hallucination_sample_count / sample_count).",
+              "title": "Hallucination Annotation Coverage"
+            },
+            "exact_match_rate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Exact Match Rate"
+            },
+            "mean_token_f1": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mean Token F1"
+            },
+            "mean_reported_concept_recall": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mean Reported Concept Recall"
+            },
+            "mean_reported_concept_precision": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mean Reported Concept Precision"
+            },
+            "unsupported_reported_concept_rate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Unsupported Reported Concept Rate"
+            },
+            "metadata_unsupported_concept_rate": {
+              "title": "Metadata Unsupported Concept Rate",
+              "type": "number"
+            },
+            "actual_hallucination_rate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Hallucination rate among independently verified samples only; does not represent unverified samples, and is None when verified_hallucination_sample_count == 0.",
+              "title": "Actual Hallucination Rate"
+            },
+            "egyptian_dialect_fidelity": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Egyptian Dialect Fidelity"
+            },
+            "abstention_rate": {
+              "description": "Proportion of all evaluated samples where the system abstained.",
+              "title": "Abstention Rate",
+              "type": "number"
+            },
+            "abstention_precision": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Proportion of abstained samples that expected abstention; None if 0 abstained.",
+              "title": "Abstention Precision"
+            },
+            "abstention_recall": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Proportion of expect_abstention=True samples that were abstained; None if there are no expected-abstention samples.",
+              "title": "Abstention Recall"
+            },
+            "false_acceptance_rate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Proportion of expect_abstention=True samples erroneously accepted (not abstained); equals false_acceptances / expected_abstention_count, or None if 0 expected abstentions.",
+              "title": "False Acceptance Rate"
+            },
+            "p50_latency_ms": {
+              "title": "P50 Latency Ms",
+              "type": "number"
+            },
+            "p95_latency_ms": {
+              "title": "P95 Latency Ms",
+              "type": "number"
+            },
+            "percentile_method": {
+              "const": "linear_r7",
+              "default": "linear_r7",
+              "title": "Percentile Method",
+              "type": "string"
+            },
+            "human_evaluation": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/HumanEvaluationSignOff"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "evaluated_at": {
+              "format": "date-time",
+              "title": "Evaluated At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "dataset_id",
+            "dataset_version",
+            "sample_count",
+            "metadata_unsupported_concept_rate",
+            "abstention_rate",
+            "p50_latency_ms",
+            "p95_latency_ms",
+            "evaluated_at"
+          ],
+          "title": "BenchmarkSummary",
+          "type": "object"
+        },
+        "EvaluationDatasetStatus": {
+          "description": "Distinguishes unvalidated synthetic fixtures from curated benchmark datasets.",
+          "enum": [
+            "fixture_only",
+            "validated_dataset"
+          ],
+          "title": "EvaluationDatasetStatus",
+          "type": "string"
+        },
+        "HumanEvaluationSignOff": {
+          "additionalProperties": false,
+          "description": "Auditable native reviewer and dataset provenance sign-off metadata.",
+          "properties": {
+            "native_areg_reviewers_approved": {
+              "default": false,
+              "title": "Native Areg Reviewers Approved",
+              "type": "boolean"
+            },
+            "native_esl_reviewers_approved": {
+              "default": false,
+              "title": "Native Esl Reviewers Approved",
+              "type": "boolean"
+            },
+            "areg_reviewer_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Areg Reviewer Ids",
+              "type": "array"
+            },
+            "esl_reviewer_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Esl Reviewer Ids",
+              "type": "array"
+            },
+            "human_adequacy_score": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Human Adequacy Score"
+            },
+            "egyptian_dialect_adequacy": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Egyptian Dialect Adequacy"
+            },
+            "inter_annotator_agreement": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Inter Annotator Agreement"
+            },
+            "dataset_provenance_verified": {
+              "default": false,
+              "title": "Dataset Provenance Verified",
+              "type": "boolean"
+            },
+            "split_isolation_verified": {
+              "default": false,
+              "title": "Split Isolation Verified",
+              "type": "boolean"
+            },
+            "provenance_record_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Provenance Record Uri"
+            },
+            "split_audit_record_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Split Audit Record Uri"
+            },
+            "signed_off_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Signed Off At"
+            }
+          },
+          "title": "HumanEvaluationSignOff",
+          "type": "object"
+        },
+        "ReleaseThresholdPolicy": {
+          "additionalProperties": false,
+          "description": "Versioned release threshold policy requiring auditable lead & domain approval.\n\nDefault thresholds remain ``None`` (``draft_unapproved``) until explicitly approved;\nno arbitrary project-specific thresholds are invented in code, while vacuous\nboundary thresholds that disable gates (0.0 minimums, <=0 IAA, 100% hallucination,\n<=1 sample count, 0.0 annotation coverage) and non-finite floats are rejected.",
+          "properties": {
+            "policy_id": {
+              "minLength": 1,
+              "title": "Policy Id",
+              "type": "string"
+            },
+            "policy_version": {
+              "minLength": 1,
+              "title": "Policy Version",
+              "type": "string"
+            },
+            "approved_by_technical_lead": {
+              "default": false,
+              "title": "Approved By Technical Lead",
+              "type": "boolean"
+            },
+            "approved_by_domain_expert": {
+              "default": false,
+              "title": "Approved By Domain Expert",
+              "type": "boolean"
+            },
+            "technical_lead_approver_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Technical Lead Approver Id"
+            },
+            "domain_expert_approver_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Domain Expert Approver Id"
+            },
+            "approved_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Approved At"
+            },
+            "approval_record_uri": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Approval Record Uri"
+            },
+            "approval_status": {
+              "default": "draft_unapproved",
+              "enum": [
+                "draft_unapproved",
+                "approved"
+              ],
+              "title": "Approval Status",
+              "type": "string"
+            },
+            "min_evaluation_sample_count": {
+              "anyOf": [
+                {
+                  "ge": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Evaluation Sample Count"
+            },
+            "min_hallucination_annotation_coverage": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Hallucination Annotation Coverage"
+            },
+            "min_exact_match_rate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Exact Match Rate"
+            },
+            "min_mean_token_f1": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Mean Token F1"
+            },
+            "max_actual_hallucination_rate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Actual Hallucination Rate"
+            },
+            "min_abstention_recall": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Abstention Recall"
+            },
+            "min_human_adequacy_score": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Human Adequacy Score"
+            },
+            "min_inter_annotator_agreement": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Inter Annotator Agreement"
+            },
+            "min_areg_reviewers": {
+              "default": 2,
+              "ge": 1,
+              "title": "Min Areg Reviewers",
+              "type": "integer"
+            },
+            "min_esl_reviewers": {
+              "default": 2,
+              "ge": 1,
+              "title": "Min Esl Reviewers",
+              "type": "integer"
+            },
+            "max_p95_latency_ms": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max P95 Latency Ms"
+            }
+          },
+          "required": [
+            "policy_id",
+            "policy_version"
+          ],
+          "title": "ReleaseThresholdPolicy",
+          "type": "object"
+        },
+        "TextToSignBenchmarkSummary": {
+          "additionalProperties": false,
+          "description": "Aggregate Text-to-Sign benchmark separating synthetic fixtures from validated datasets.",
+          "properties": {
+            "dataset_id": {
+              "title": "Dataset Id",
+              "type": "string"
+            },
+            "dataset_status": {
+              "$ref": "#/$defs/EvaluationDatasetStatus",
+              "default": "fixture_only"
+            },
+            "claims_production_readiness": {
+              "default": false,
+              "title": "Claims Production Readiness",
+              "type": "boolean"
+            },
+            "sample_count": {
+              "ge": 1,
+              "title": "Sample Count",
+              "type": "integer"
+            },
+            "sign_sequence_exact_match_rate": {
+              "title": "Sign Sequence Exact Match Rate",
+              "type": "number"
+            },
+            "mean_gloss_error_rate": {
+              "minimum": 0.0,
+              "title": "Mean Gloss Error Rate",
+              "type": "number"
+            },
+            "mean_concept_coverage": {
+              "title": "Mean Concept Coverage",
+              "type": "number"
+            },
+            "mean_verified_asset_coverage": {
+              "title": "Mean Verified Asset Coverage",
+              "type": "number"
+            },
+            "mean_grammar_order_f1": {
+              "title": "Mean Grammar Order F1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "dataset_id",
+            "sample_count",
+            "sign_sequence_exact_match_rate",
+            "mean_gloss_error_rate",
+            "mean_concept_coverage",
+            "mean_verified_asset_coverage",
+            "mean_grammar_order_f1"
+          ],
+          "title": "TextToSignBenchmarkSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Multi-tier report separating synthetic fixtures from verified real/human evaluations.",
+      "properties": {
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "unit_test_status": {
+          "title": "Unit Test Status",
+          "type": "string"
+        },
+        "contract_test_status": {
+          "title": "Contract Test Status",
+          "type": "string"
+        },
+        "synthetic_sign_to_text_summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BenchmarkSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "synthetic_text_to_sign_summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextToSignBenchmarkSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "real_dataset_evaluation_status": {
+          "default": "BLOCKED_NO_VERIFIED_ESL_DATASET",
+          "title": "Real Dataset Evaluation Status",
+          "type": "string"
+        },
+        "human_linguistic_evaluation_status": {
+          "default": "PENDING_DEAF_AND_AREG_EXPERT_SIGN_OFF",
+          "title": "Human Linguistic Evaluation Status",
+          "type": "string"
+        },
+        "production_readiness_approved": {
+          "default": false,
+          "title": "Production Readiness Approved",
+          "type": "boolean"
+        },
+        "blocking_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocking Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "generated_at",
+        "unit_test_status",
+        "contract_test_status"
+      ],
+      "title": "NLPEvaluationReport",
+      "type": "object"
+    }
+  }
+}
