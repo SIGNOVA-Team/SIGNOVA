@@ -24,12 +24,12 @@ SLIDES = [
             "Mohammed Wael (Team Lead & NLP) · Mohamed Tamer · Radwa Sayed · Logain Mohamed · Nouran Ibrahim (Data/ML) · Roaa Elaaser (CV)",
             "Primary Mission: Egyptian Sign Language (ESL) ↔ ar-EG  |  Secondary: ASL ↔ en  |  Research: ArSL (ADR-001)",
         ],
-        "notes": "Welcome the technical jury. Introduce SIGNOVA's mission and outline the presentation structure across all team tracks.",
+        "notes": "Welcome the technical jury. Introduce SIGNOVA's mission and outline the presentation flow: Overview -> Data & ML -> NLP & Backend -> Computer Vision.",
         "is_cover": True,
     },
-    # --- Part 1: Mohammed Wael ---
+    # --- Part 1: Mohammed Wael (Project Overview & How It Works) ---
     {
-        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
+        "section": "Part 1 · Mohammed Wael (Team Lead · Project Overview)",
         "title": "Problem Statement & Egypt-First Mission",
         "subtitle": "Closing the visual-spoken communication gap with linguistic rigor",
         "bullets": [
@@ -38,10 +38,10 @@ SLIDES = [
             "Most existing tools target ASL only and ignore Arabic Sign Language (ArSL) and Egyptian Sign Language (ESL).",
             "SIGNOVA enforces an Egypt-First mission while strictly isolating ArSL research datasets from ESL production routes (ADR-001).",
         ],
-        "notes": "Roaa Elaaser: Frame the real-world problem, why ESL/ArSL differs from spoken Arabic, and why ADR-001 prevents silent linguistic corruption.",
+        "notes": "Mohammed Wael: Frame the real-world problem, why ESL/ArSL differs from spoken Arabic, and why ADR-001 prevents silent linguistic corruption.",
     },
     {
-        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
+        "section": "Part 1 · Mohammed Wael (Team Lead · Project Overview)",
         "title": "End-to-End System Architecture",
         "subtitle": "Decoupled 5-layer pipeline from camera frames to speech & avatar IR",
         "bullets": [
@@ -54,32 +54,20 @@ SLIDES = [
         "notes": "Walk through the 5 architectural layers and highlight strict separation between heavy ML/CV and lightweight FastAPI backend.",
     },
     {
-        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
-        "title": "Computer Vision & Streaming Pipeline",
-        "subtitle": "Real-time sliding windows, motion-energy gating & ROI normalization",
-        "bullets": [
-            "StreamingKeypointBuffer (ml/sign_language/src/cv_interface.py): window_size=60, stride=15, motion-energy thresholding skips idle frames.",
-            "RealtimeCVStreamProcessor: Ingests OpenCV frames -> MediaPipe landmarks -> triggers ML inference with <15 ms sequence latency.",
-            "KArSL CV Adapter (karsl/ml/integration/karsl_cv_adapter.py): Extracts 32×150 pose+hand features validated on mediapipe==0.10.21.",
-            "WLASL Holistic Crop: Centered signer ROI (width = 0.9 × height) + shoulder-distance normalization.",
-        ],
-        "notes": "Explain how CV avoids redundant inference on static hands via motion energy and enforces consistent landmark layouts per model.",
-    },
-    {
-        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
+        "section": "Part 1 · Mohammed Wael (Team Lead · Project Overview)",
         "title": "Full-Stack Web App & Recorded Demo Flow",
         "subtitle": "FastAPI-served dark UI (/app/) with Browser Web Speech TTS",
         "bullets": [
             "Mounted directly in backend/app/main.py at /app/ — zero external frontend build server required.",
             "Sign-to-Text Studio: Webcam capture, video upload, ROI HUD, deterministic demo presets, and Browser Web Speech API (ar-EG / en-US).",
             "Text-to-Sign Studio: Live calls to /api/v1/nlp/normalize, /analyze, and /text-to-sign with AvatarPayload inspection.",
-            "Recorded Demo Script (3-4 min): Session creation -> Camera/ROI -> ArabSign ArSL + Browser TTS -> KArSL uncertain gate -> Text-to-Sign.",
+            "Recorded Demo Flow: Session creation -> Camera/ROI -> ArabSign ArSL + Browser TTS -> KArSL uncertain gate -> Text-to-Sign.",
         ],
-        "notes": "Present the recorded demo walkthrough and hand off to Mohamed Tamer.",
+        "notes": "Present how the system works end-to-end via the live web app and hand off to the Data & ML team starting with Mohamed Tamer.",
     },
-    # --- Part 2: Mohamed Tamer ---
+    # --- Part 2: Mohamed Tamer (Data & ML — ArabSign & How2Sign) ---
     {
-        "section": "Part 2 · Mohamed Tamer (Data & ML)",
+        "section": "Part 2 · Mohamed Tamer (Data & ML · ArabSign & How2Sign)",
         "title": "ADR-001 Governance & Zero-Leakage Data",
         "subtitle": "Linguistic separation and cloud-first metadata manifests",
         "bullets": [
@@ -91,7 +79,7 @@ SLIDES = [
         "notes": "Mohamed Tamer: Explain ADR-001 and how signer-independent splits prevent overfitting to signer appearance.",
     },
     {
-        "section": "Part 2 · Mohamed Tamer (Data & ML)",
+        "section": "Part 2 · Mohamed Tamer (Data & ML · ArabSign & How2Sign)",
         "title": "Continuous Sign Recognition: BiLSTM + CTC",
         "subtitle": "Sequence modeling without frame-level gloss alignment (ml/sign_language/)",
         "bullets": [
@@ -103,7 +91,7 @@ SLIDES = [
         "notes": "Explain the ContinuousSignBiLSTM layers and why CTC is required for continuous unaligned gloss sequences.",
     },
     {
-        "section": "Part 2 · Mohamed Tamer (Data & ML)",
+        "section": "Part 2 · Mohamed Tamer (Data & ML · ArabSign & How2Sign)",
         "title": "ArabSign & How2Sign Training Results",
         "subtitle": "Empirical runs on RTX 5060 (PyTorch 2.11+cu128) & inference API",
         "bullets": [
@@ -115,7 +103,7 @@ SLIDES = [
         "notes": "Report exact training/validation losses from evaluation_report.md honestly and explain the <15 ms inference API.",
     },
     {
-        "section": "Part 2 · Mohamed Tamer (Data & ML)",
+        "section": "Part 2 · Mohamed Tamer (Data & ML · ArabSign & How2Sign)",
         "title": "CI/CD, Quality Gates & Unified Test Suite",
         "subtitle": "5 automated GitHub Actions gates protecting main on every push",
         "bullets": [
@@ -126,7 +114,7 @@ SLIDES = [
         ],
         "notes": "Highlight engineering discipline: CI/CD catches dependency, formatting, and ADR-001 regressions before merge. Hand off to Radwa Sayed.",
     },
-    # --- Part 3: Radwa Sayed ---
+    # --- Part 3: Radwa Sayed (Data & ML — KArSL-502) ---
     {
         "section": "Part 3 · Radwa Sayed (Data & ML · KArSL-502)",
         "title": "KArSL-502 Data Curation & Verification Audits",
@@ -176,7 +164,7 @@ SLIDES = [
         ],
         "notes": "Highlight the massive +34.5% validation Top-1 jump in v2 LOSO and hand off to Logain Mohamed.",
     },
-    # --- Part 4: Logain Mohamed ---
+    # --- Part 4: Logain Mohamed (Data & ML — WLASL-2000 & WLASL-100) ---
     {
         "section": "Part 4 · Logain Mohamed (Data & ML · WLASL)",
         "title": "WLASL-2000 Pipeline & Holistic Preprocessing",
@@ -225,7 +213,7 @@ SLIDES = [
         ],
         "notes": "Explain training-serving parity tests and hand off to Nouran Ibrahim.",
     },
-    # --- Part 5: Nouran Ibrahim ---
+    # --- Part 5: Nouran Ibrahim (Data & ML — Isharah-500) ---
     {
         "section": "Part 5 · Nouran Ibrahim (Data & ML · Isharah-500)",
         "title": "Isharah-500: Signer-Independent Continuous ArSL",
@@ -272,11 +260,11 @@ SLIDES = [
             "Deliverable Package (isharah500/sli_recognition/): signova_recognizer.py, ctc_decoder.py, feats.py, holistic_extractor.py.",
             "Limitations & Roadmap: Known-sentence constraint & 24.86 s/sample prototype latency -> next step: ONNX/TensorRT streaming.",
         ],
-        "notes": "Present the final 67.50% Exact Match result honestly with its prototype latency limitation. Hand off to Mohammed Wael.",
+        "notes": "Present the final 67.50% Exact Match result honestly with its prototype latency limitation. Hand off to Mohammed Wael for the NLP & Backend part.",
     },
-    # --- Part 6: Roaa Elaaser ---
+    # --- Part 6: Mohammed Wael (NLP & Backend Platform) ---
     {
-        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
+        "section": "Part 6 · Mohammed Wael (Team Lead · NLP & Backend)",
         "title": "FastAPI Backend & Bidirectional NLP Core",
         "subtitle": "Production-isolated service layer (backend/app/)",
         "bullets": [
@@ -288,7 +276,7 @@ SLIDES = [
         "notes": "Mohammed Wael: Explain why isolating the FastAPI backend from ML dependencies enables clean deployment and strict security.",
     },
     {
-        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
+        "section": "Part 6 · Mohammed Wael (Team Lead · NLP & Backend)",
         "title": "Sign-to-Text Grounding & Arabic NLP",
         "subtitle": "Zero-hallucination translation & conservative Arabic normalization",
         "bullets": [
@@ -300,28 +288,41 @@ SLIDES = [
         "notes": "Explain fail-closed semantic grounding and why Arabic normalization must not destroy letter distinctions.",
     },
     {
-        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
+        "section": "Part 6 · Mohammed Wael (Team Lead · NLP & Backend)",
         "title": "Text-to-Sign Grammar & Safety Contracts",
         "subtitle": "SignGrammarOrderer, AvatarPayload IR & TTSHandoffPayload",
         "bullets": [
             "SignGrammarOrderer (text_to_sign.py): Reorders spoken Arabic/English into Time -> Topic -> Comment -> WH/Neg sign order.",
             "AvatarPayload (v1.0.0): Engine-agnostic sign sequence IR; strictly sets playable=False when verified 3D assets are missing.",
             "TTSHandoffPayload (v1.0.0): Consumed by the website's Browser Web Speech API; never sets speakable=True on unconfirmed outputs.",
-            "Evaluation Framework (evaluation.py): Built-in WER, chrF, BLEU, abstention precision/recall, and dual-approver policy gates.",
+            "Evaluation Framework (evaluation.py): Built-in WER, chrF, BLEU, abstention precision/recall, and dual-approver policy gates (74/74 backend tests pass in 0.60s).",
         ],
-        "notes": "Highlight bidirectional capability (Text-to-Sign grammar reordering) and strict Avatar/TTS safety contracts.",
+        "notes": "Highlight bidirectional capability, strict Avatar/TTS safety contracts, and 74/74 passing backend tests. Hand off to Roaa Elaaser for the CV part.",
+    },
+    # --- Part 7: Roaa Elaaser (Computer Vision) ---
+    {
+        "section": "Part 7 · Roaa Elaaser (Computer Vision)",
+        "title": "Computer Vision & Real-Time Streaming Pipeline",
+        "subtitle": "Sliding windows, motion-energy gating & ROI normalization",
+        "bullets": [
+            "StreamingKeypointBuffer (ml/sign_language/src/cv_interface.py): window_size=60, stride=15, motion-energy thresholding skips idle hands.",
+            "RealtimeCVStreamProcessor: Direct OpenCV frame ingestion -> MediaPipe hand landmarks -> ML inference (<15 ms sequence latency).",
+            "KArSL CV Adapter (karsl/ml/integration/karsl_cv_adapter.py): Extracts 32×150 pose+hand features validated on mediapipe==0.10.21.",
+            "WLASL Holistic Crop: Centered signer ROI (width = 0.9 × height) + shoulder-distance normalization for 258-D keypoints.",
+        ],
+        "notes": "Roaa Elaaser: Walk through the CV pipeline, motion-energy gating, and how each ML track receives clean normalized landmarks.",
     },
     {
-        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
-        "title": "Verification, Blockers & Live Q&A",
-        "subtitle": "74 Backend/NLP tests (0.60s) · 0 Bandit issues · Ready for Jury Q&A",
+        "section": "Part 7 · Roaa Elaaser (Computer Vision)",
+        "title": "CV Integration, Blockers & Live Q&A",
+        "subtitle": "End-to-end visual capture to speech & open jury discussion",
         "bullets": [
-            "Verification: 74/74 Backend & NLP tests pass in 0.60s; 0 Ruff errors; 0 Bandit security issues across backend/app/.",
+            "Browser & Batch CV Support: Live webcam ROI overlay in /app/ plus extract_keypoints_from_video() for .mp4/.avi/.mov clips.",
             "Honest Production Blockers: BLK-01 (Verified ESL lexicon), BLK-02 (3D Avatar asset library), BLK-03 (External NLI verifier).",
-            "Complete Repo Deliverables: Full Web App (/app/), Complete Technical Docs (docs/SIGNOVA_FULL_DOCUMENTATION.md), 5 ML tracks.",
+            "Complete Repo Deliverables: Full Web App (/app/), Complete Technical Docs (docs/SIGNOVA_FULL_DOCUMENTATION.docx & .md), 5 ML tracks.",
             "Thank you! Open for Technical Jury Questions.",
         ],
-        "notes": "Summarize verification results, state production blockers transparently, and open the floor for jury questions.",
+        "notes": "Summarize CV integration, state production blockers transparently, and open the floor for jury questions.",
     },
 ]
 
@@ -343,12 +344,10 @@ def build_pptx() -> Path:
     for idx, s in enumerate(SLIDES, 1):
         slide = prs.slides.add_slide(blank)
 
-        # Background
         bg = slide.background.fill
         bg.solid()
         bg.fore_color.rgb = bg_dark
 
-        # Top accent bar
         bar = slide.shapes.add_shape(
             MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.08)
         )
@@ -393,23 +392,21 @@ def build_pptx() -> Path:
             ctf.word_wrap = True
             ctf.margin_left = Inches(0.3)
             ctf.margin_right = Inches(0.3)
-            ctf.margin_top = Inches(0.2)
+            ctf.margin_top = Inches(0.28)
             for b_idx, bullet in enumerate(s["bullets"]):
                 bp = ctf.paragraphs[0] if b_idx == 0 else ctf.add_paragraph()
                 bp.alignment = PP_ALIGN.CENTER
                 bp.text = bullet
-                bp.font.size = Pt(14 if b_idx > 0 else 16)
+                bp.font.size = Pt(15 if b_idx == 0 else 14)
                 bp.font.bold = b_idx == 0
                 bp.font.color.rgb = cyan if b_idx == 0 else muted
-                bp.space_after = Pt(8)
+                bp.space_after = Pt(10)
         else:
-            # Header logo
             if LOGO_PATH.is_file():
                 slide.shapes.add_picture(
                     str(LOGO_PATH), Inches(12.25), Inches(0.22), width=Inches(0.75)
                 )
 
-            # Section + Time pill
             meta_box = slide.shapes.add_textbox(
                 Inches(0.7), Inches(0.28), Inches(10.5), Inches(0.35)
             )
@@ -420,7 +417,6 @@ def build_pptx() -> Path:
             mp.font.bold = True
             mp.font.color.rgb = cyan
 
-            # Title
             title_box = slide.shapes.add_textbox(
                 Inches(0.7), Inches(0.68), Inches(11.2), Inches(0.65)
             )
@@ -432,7 +428,6 @@ def build_pptx() -> Path:
             p.font.bold = True
             p.font.color.rgb = white
 
-            # Subtitle
             sub_box = slide.shapes.add_textbox(
                 Inches(0.7), Inches(1.32), Inches(11.2), Inches(0.45)
             )
@@ -443,7 +438,6 @@ def build_pptx() -> Path:
             sp.font.size = Pt(16)
             sp.font.color.rgb = muted
 
-            # Content Card
             card = slide.shapes.add_shape(
                 MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.7), Inches(1.95), Inches(11.93), Inches(4.85)
             )
@@ -462,7 +456,6 @@ def build_pptx() -> Path:
                 bp.font.color.rgb = white
                 bp.space_after = Pt(18)
 
-            # Footer
             foot_box = slide.shapes.add_textbox(
                 Inches(0.7), Inches(7.0), Inches(11.93), Inches(0.35)
             )
@@ -472,7 +465,6 @@ def build_pptx() -> Path:
             fp.font.size = Pt(11)
             fp.font.color.rgb = muted
 
-        # Speaker Notes
         notes_slide = slide.notes_slide
         notes_slide.notes_text_frame.text = s["notes"]
 
@@ -563,11 +555,10 @@ def build_html() -> Path:
     .corner-logo {{ position: absolute; top: 0; right: 0; width: 58px; border-radius: 10px; border: 1px solid var(--border); }}
     .slide-meta {{ display: flex; gap: 10px; margin-bottom: 14px; justify-content: flex-start; }}
     .cover-slide .slide-meta {{ justify-content: center; }}
-    .pill-section, .pill-time {{
+    .pill-section {{
       padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
       border: 1px solid var(--border); background: rgba(15,23,42,0.85); color: var(--cyan);
     }}
-    .pill-time {{ color: #a5b4fc; }}
     h1 {{ font-size: 2.35rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }}
     .cover-slide h1 {{ font-size: 3.4rem; background: linear-gradient(135deg, var(--cyan), var(--indigo)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }}
     .subtitle {{ font-size: 1.15rem; color: var(--muted); margin-bottom: 24px; }}
