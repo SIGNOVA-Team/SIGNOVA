@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGNOVA — 60-Min Technical Jury Presentation</title>
+  <title>SIGNOVA — Technical Jury Presentation</title>
   <style>
     :root {
       --bg: #070b14;
@@ -91,23 +91,21 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA Logo" class="cover-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Cover</span>
-                <span class="pill-time">00:00</span>
               </div>
               <h1>SIGNOVA</h1>
               <p class="subtitle">Multimodal Bidirectional Sign Language &amp; Assistive Communication Platform</p>
               <div class="content-card">
-                <ul><li>60-Minute Technical Jury Defense (6 Members × 10 Minutes)</li><li>Mohammed Wael (Team Lead &amp; CV) · Mohamed Tamer · Radwa Sayed · Logain Mohamed · Nouran Ibrahim (Data/ML) · Roaa Elaaser (NLP)</li><li>Primary Mission: Egyptian Sign Language (ESL) ↔ ar-EG  |  Secondary: ASL ↔ en  |  Research: ArSL (ADR-001)</li></ul>
+                <ul><li>Mohammed Wael (Team Lead &amp; NLP) · Mohamed Tamer · Radwa Sayed · Logain Mohamed · Nouran Ibrahim (Data/ML) · Roaa Elaaser (CV)</li><li>Primary Mission: Egyptian Sign Language (ESL) ↔ ar-EG  |  Secondary: ASL ↔ en  |  Research: ArSL (ADR-001)</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Welcome the technical jury. Introduce SIGNOVA&#x27;s mission and outline the 60-minute structure (10 minutes per team member).
+                <strong>Speaker Notes:</strong> Welcome the technical jury. Introduce SIGNOVA&#x27;s mission and outline the presentation structure across all team tracks.
               </div>
             </section>
             
             <section class="slide " data-index="2">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 1 · Mohammed Wael (Team Lead &amp; CV)</span>
-                <span class="pill-time">00:00 – 02:30</span>
+                <span class="pill-section">Part 1 · Roaa Elaaser (Computer Vision)</span>
               </div>
               <h1>Problem Statement &amp; Egypt-First Mission</h1>
               <p class="subtitle">Closing the visual-spoken communication gap with linguistic rigor</p>
@@ -115,15 +113,14 @@
                 <ul><li>Deaf &amp; Hard-of-Hearing (DHH) citizens face daily barriers in healthcare, education, banking, and public services.</li><li>Sign languages are independent visual-spatial grammars — not word-for-word encodings of spoken Arabic or English.</li><li>Most existing tools target ASL only and ignore Arabic Sign Language (ArSL) and Egyptian Sign Language (ESL).</li><li>SIGNOVA enforces an Egypt-First mission while strictly isolating ArSL research datasets from ESL production routes (ADR-001).</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Mohammed Wael (00:00-02:30): Frame the real-world problem, why ESL/ArSL differs from spoken Arabic, and why ADR-001 prevents silent linguistic corruption.
+                <strong>Speaker Notes:</strong> Roaa Elaaser: Frame the real-world problem, why ESL/ArSL differs from spoken Arabic, and why ADR-001 prevents silent linguistic corruption.
               </div>
             </section>
             
             <section class="slide " data-index="3">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 1 · Mohammed Wael (Team Lead &amp; CV)</span>
-                <span class="pill-time">02:30 – 05:00</span>
+                <span class="pill-section">Part 1 · Roaa Elaaser (Computer Vision)</span>
               </div>
               <h1>End-to-End System Architecture</h1>
               <p class="subtitle">Decoupled 5-layer pipeline from camera frames to speech &amp; avatar IR</p>
@@ -138,8 +135,7 @@
             <section class="slide " data-index="4">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 1 · Mohammed Wael (Team Lead &amp; CV)</span>
-                <span class="pill-time">05:00 – 07:30</span>
+                <span class="pill-section">Part 1 · Roaa Elaaser (Computer Vision)</span>
               </div>
               <h1>Computer Vision &amp; Streaming Pipeline</h1>
               <p class="subtitle">Real-time sliding windows, motion-energy gating &amp; ROI normalization</p>
@@ -154,8 +150,7 @@
             <section class="slide " data-index="5">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 1 · Mohammed Wael (Team Lead &amp; CV)</span>
-                <span class="pill-time">07:30 – 10:00</span>
+                <span class="pill-section">Part 1 · Roaa Elaaser (Computer Vision)</span>
               </div>
               <h1>Full-Stack Web App &amp; Recorded Demo Flow</h1>
               <p class="subtitle">FastAPI-served dark UI (/app/) with Browser Web Speech TTS</p>
@@ -163,7 +158,7 @@
                 <ul><li>Mounted directly in backend/app/main.py at /app/ — zero external frontend build server required.</li><li>Sign-to-Text Studio: Webcam capture, video upload, ROI HUD, deterministic demo presets, and Browser Web Speech API (ar-EG / en-US).</li><li>Text-to-Sign Studio: Live calls to /api/v1/nlp/normalize, /analyze, and /text-to-sign with AvatarPayload inspection.</li><li>Recorded Demo Script (3-4 min): Session creation -&gt; Camera/ROI -&gt; ArabSign ArSL + Browser TTS -&gt; KArSL uncertain gate -&gt; Text-to-Sign.</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Present the recorded demo walkthrough and hand off to Mohamed Tamer at 10:00.
+                <strong>Speaker Notes:</strong> Present the recorded demo walkthrough and hand off to Mohamed Tamer.
               </div>
             </section>
             
@@ -171,7 +166,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 2 · Mohamed Tamer (Data &amp; ML)</span>
-                <span class="pill-time">10:00 – 12:30</span>
               </div>
               <h1>ADR-001 Governance &amp; Zero-Leakage Data</h1>
               <p class="subtitle">Linguistic separation and cloud-first metadata manifests</p>
@@ -179,7 +173,7 @@
                 <ul><li>ADR-001 Rule: ArabSign, Isharah-500, and KArSL-502 are tagged sign_language=&#x27;ArSL&#x27; with DIALECT_NOT_ESL — never relabeled as ESL.</li><li>Separate vocabularies, tokenizers, CTC blank indices, and checkpoints per dataset.</li><li>Zero Video Bloat in Git: Large raw .mp4/.7z/.npy files stay external; Git tracks canonical CSV manifests and checksums.</li><li>ArabSign Signer-Independent Split: Train S01–04 (6,323), Val S05 (1,500), Test S06 (1,512) — 0.00% signer leakage.</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Mohamed Tamer (10:00-12:30): Explain ADR-001 and how signer-independent splits prevent overfitting to signer appearance.
+                <strong>Speaker Notes:</strong> Mohamed Tamer: Explain ADR-001 and how signer-independent splits prevent overfitting to signer appearance.
               </div>
             </section>
             
@@ -187,7 +181,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 2 · Mohamed Tamer (Data &amp; ML)</span>
-                <span class="pill-time">12:30 – 15:00</span>
               </div>
               <h1>Continuous Sign Recognition: BiLSTM + CTC</h1>
               <p class="subtitle">Sequence modeling without frame-level gloss alignment (ml/sign_language/)</p>
@@ -203,7 +196,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 2 · Mohamed Tamer (Data &amp; ML)</span>
-                <span class="pill-time">15:00 – 17:30</span>
               </div>
               <h1>ArabSign &amp; How2Sign Training Results</h1>
               <p class="subtitle">Empirical runs on RTX 5060 (PyTorch 2.11+cu128) &amp; inference API</p>
@@ -219,7 +211,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 2 · Mohamed Tamer (Data &amp; ML)</span>
-                <span class="pill-time">17:30 – 20:00</span>
               </div>
               <h1>CI/CD, Quality Gates &amp; Unified Test Suite</h1>
               <p class="subtitle">5 automated GitHub Actions gates protecting main on every push</p>
@@ -235,7 +226,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 3 · Radwa Sayed (Data &amp; ML · KArSL-502)</span>
-                <span class="pill-time">20:00 – 22:30</span>
               </div>
               <h1>KArSL-502 Data Curation &amp; Verification Audits</h1>
               <p class="subtitle">75,515 source entries across 502 isolated Arabic sign classes</p>
@@ -243,7 +233,7 @@
                 <ul><li>Scale: 75,515 source entries across 3 signers and 502 isolated Arabic sign classes (3-fold signer-disjoint protocol).</li><li>QC &amp; Verification Delta Audits (karsl/data/reports/): Automated checks for duplicate sample IDs, frame alignment, and pose visibility.</li><li>Strict Leakage Guard: Classes 27 &amp; 28 raw duplicates and prior exposed paths documented and excluded from frozen v1 test protocol.</li><li>Portable Keypoint Pipeline: SHA-256 verified preprocessing (pose_v1_32x50_xy_visibility_shoulder_conf05) -&gt; (32, 150) features.</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Radwa Sayed (20:00-22:30): Detail KArSL-502 scale, QC registers, and verification delta audits.
+                <strong>Speaker Notes:</strong> Radwa Sayed: Detail KArSL-502 scale, QC registers, and verification delta audits.
               </div>
             </section>
             
@@ -251,7 +241,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 3 · Radwa Sayed (Data &amp; ML · KArSL-502)</span>
-                <span class="pill-time">22:30 – 25:00</span>
               </div>
               <h1>Frozen v1 Baselines: SignCNN502 &amp; SignGRU502</h1>
               <p class="subtitle">Reproducible checkpoints with temperature calibration</p>
@@ -267,7 +256,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 3 · Radwa Sayed (Data &amp; ML · KArSL-502)</span>
-                <span class="pill-time">25:00 – 27:30</span>
               </div>
               <h1>Safety Policy &amp; Provisional Research Contract</h1>
               <p class="subtitle">Honest uncertainty handling for Backend/NLP integration</p>
@@ -283,7 +271,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 3 · Radwa Sayed (Data &amp; ML · KArSL-502)</span>
-                <span class="pill-time">27:30 – 30:00</span>
               </div>
               <h1>KArSL-502 v2 LOSO Accuracy Improvement</h1>
               <p class="subtitle">Hand-velocity feature expansion boosts mean Top-1 to 73.24%</p>
@@ -299,7 +286,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 4 · Logain Mohamed (Data &amp; ML · WLASL)</span>
-                <span class="pill-time">30:00 – 32:30</span>
               </div>
               <h1>WLASL-2000 Pipeline &amp; Holistic Preprocessing</h1>
               <p class="subtitle">Isolated ASL benchmark across 1,999 active word classes</p>
@@ -307,7 +293,7 @@
                 <ul><li>Data Acquisition: 13,785 metadata rows -&gt; 10,161 downloaded clips (26% dead source links filtered) -&gt; 10,035 usable clips.</li><li>Split Distribution: Train 6,369  |  Validation 2,016  |  Test 1,650 (avg ~3.3 training clips/word).</li><li>Holistic Keypoints (T, 258): 33 pose (x,y,z,vis) = 132 + left hand (63) + right hand (63); 126-D hand-only is insufficient.</li><li>Normalization: Rest-frame trimming, shoulder-width scaling, missing-hand zeroing &amp; resampling to max_len=80.</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Logain Mohamed (30:00-32:30): Explain WLASL data filtering and why body landmarks (shoulders/elbows/nose) are essential for normalization.
+                <strong>Speaker Notes:</strong> Logain Mohamed: Explain WLASL data filtering and why body landmarks (shoulders/elbows/nose) are essential for normalization.
               </div>
             </section>
             
@@ -315,7 +301,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 4 · Logain Mohamed (Data &amp; ML · WLASL)</span>
-                <span class="pill-time">32:30 – 35:00</span>
               </div>
               <h1>Architecture Comparison: Transformer vs. CNN vs. GRU</h1>
               <p class="subtitle">Multi-seed ablation across WLASL-100 and WLASL-2000</p>
@@ -331,7 +316,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 4 · Logain Mohamed (Data &amp; ML · WLASL)</span>
-                <span class="pill-time">35:00 – 37:30</span>
               </div>
               <h1>WLASL-2000 Final Test &amp; Source-Domain Analysis</h1>
               <p class="subtitle">Evaluating generalization across heterogeneous video sources</p>
@@ -347,7 +331,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 4 · Logain Mohamed (Data &amp; ML · WLASL)</span>
-                <span class="pill-time">37:30 – 40:00</span>
               </div>
               <h1>WLASL Inference API, Parity &amp; Limitations</h1>
               <p class="subtitle">36 automated unit tests enforcing training/serving parity</p>
@@ -363,7 +346,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 5 · Nouran Ibrahim (Data &amp; ML · Isharah-500)</span>
-                <span class="pill-time">40:00 – 42:30</span>
               </div>
               <h1>Isharah-500: Signer-Independent Continuous ArSL</h1>
               <p class="subtitle">7,500 samples across 15 signers &amp; 490+ continuous sentences</p>
@@ -371,7 +353,7 @@
                 <ul><li>Two Strict Evaluation Protocols: Signer-Independent (SI — unseen signers) and Unseen-Sentence (US).</li><li>Hand-Tracked Keypoints (T, 2, 63) + Quality Audits: Automated detection, corrupted-file recovery, and review registers.</li><li>Strict Test Isolation: Pre-flight checks verify train/dev pipelines never touch SI test metadata during tuning.</li><li>Blank Calibration &amp; Error Analysis: Dedicated edit-operation alignment &amp; blank-logit offset calibration tools.</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Nouran Ibrahim (40:00-42:30): Introduce Isharah-500&#x27;s signer-independent challenge and strict test isolation.
+                <strong>Speaker Notes:</strong> Nouran Ibrahim: Introduce Isharah-500&#x27;s signer-independent challenge and strict test isolation.
               </div>
             </section>
             
@@ -379,7 +361,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 5 · Nouran Ibrahim (Data &amp; ML · Isharah-500)</span>
-                <span class="pill-time">42:30 – 45:00</span>
               </div>
               <h1>Hand-Centric Features &amp; BiGRU-CTC Baseline</h1>
               <p class="subtitle">Establishing the baseline and diagnosing failure modes</p>
@@ -395,7 +376,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 5 · Nouran Ibrahim (Data &amp; ML · Isharah-500)</span>
-                <span class="pill-time">45:00 – 47:30</span>
               </div>
               <h1>SLI Phone V1 + Exact CTC + Temporal TTA</h1>
               <p class="subtitle">Iterative progression from 4.10% to 67.50% Exact Match</p>
@@ -411,7 +391,6 @@
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
                 <span class="pill-section">Part 5 · Nouran Ibrahim (Data &amp; ML · Isharah-500)</span>
-                <span class="pill-time">47:30 – 50:00</span>
               </div>
               <h1>Final Test Results &amp; Production Handoff</h1>
               <p class="subtitle">isharah500/sli_recognition/ package &amp; optimization roadmap</p>
@@ -419,15 +398,14 @@
                 <ul><li>Final Test Evaluation (40 samples): 27/40 correct -&gt; 67.50% Exact Match  |  26.67% GER  |  39/40 candidate coverage.</li><li>Final Selection: SLI Phone V1 + MediaPipe Holistic V2 + Exact CTC + Temporal TTA across 490 supported sentences.</li><li>Deliverable Package (isharah500/sli_recognition/): signova_recognizer.py, ctc_decoder.py, feats.py, holistic_extractor.py.</li><li>Limitations &amp; Roadmap: Known-sentence constraint &amp; 24.86 s/sample prototype latency -&gt; next step: ONNX/TensorRT streaming.</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Present the final 67.50% Exact Match result honestly with its prototype latency limitation. Hand off to Roaa Elaaser.
+                <strong>Speaker Notes:</strong> Present the final 67.50% Exact Match result honestly with its prototype latency limitation. Hand off to Mohammed Wael.
               </div>
             </section>
             
             <section class="slide " data-index="22">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 6 · Roaa Elaaser (NLP &amp; Backend)</span>
-                <span class="pill-time">50:00 – 52:30</span>
+                <span class="pill-section">Part 6 · Mohammed Wael (Team Lead &amp; NLP)</span>
               </div>
               <h1>FastAPI Backend &amp; Bidirectional NLP Core</h1>
               <p class="subtitle">Production-isolated service layer (backend/app/)</p>
@@ -435,15 +413,14 @@
                 <ul><li>Isolated Dependencies: FastAPI + Pydantic v2 + Uvicorn — zero heavy torch/mediapipe/opencv dependencies in backend.</li><li>Versioned API (/api/v1/): /health, /ready, /sessions (TTL + bounded context), /translate/sign-to-text, and 5 /nlp/* endpoints.</li><li>CV Boundary Service (cv_boundary/ &amp; cv_adapter.py): Rejects raw tensors; enforces CanonicalCVPredictionInput &amp; confidence bounds.</li><li>TrackManager Isolation: Blocks ArSL research sessions from production ESL routes unless explicitly flagged.</li></ul>
               </div>
               <div class="notes-box" hidden>
-                <strong>Speaker Notes:</strong> Roaa Elaaser (50:00-52:30): Explain why isolating the FastAPI backend from ML dependencies enables clean deployment and strict security.
+                <strong>Speaker Notes:</strong> Mohammed Wael: Explain why isolating the FastAPI backend from ML dependencies enables clean deployment and strict security.
               </div>
             </section>
             
             <section class="slide " data-index="23">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 6 · Roaa Elaaser (NLP &amp; Backend)</span>
-                <span class="pill-time">52:30 – 55:00</span>
+                <span class="pill-section">Part 6 · Mohammed Wael (Team Lead &amp; NLP)</span>
               </div>
               <h1>Sign-to-Text Grounding &amp; Arabic NLP</h1>
               <p class="subtitle">Zero-hallucination translation &amp; conservative Arabic normalization</p>
@@ -458,8 +435,7 @@
             <section class="slide " data-index="24">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 6 · Roaa Elaaser (NLP &amp; Backend)</span>
-                <span class="pill-time">55:00 – 57:30</span>
+                <span class="pill-section">Part 6 · Mohammed Wael (Team Lead &amp; NLP)</span>
               </div>
               <h1>Text-to-Sign Grammar &amp; Safety Contracts</h1>
               <p class="subtitle">SignGrammarOrderer, AvatarPayload IR &amp; TTSHandoffPayload</p>
@@ -474,8 +450,7 @@
             <section class="slide " data-index="25">
               <img src="../assets/signova_logo.jpg" alt="SIGNOVA" class="corner-logo" />
               <div class="slide-meta">
-                <span class="pill-section">Part 6 · Roaa Elaaser (NLP &amp; Backend)</span>
-                <span class="pill-time">57:30 – 60:00</span>
+                <span class="pill-section">Part 6 · Mohammed Wael (Team Lead &amp; NLP)</span>
               </div>
               <h1>Verification, Blockers &amp; Live Q&amp;A</h1>
               <p class="subtitle">74 Backend/NLP tests (0.60s) · 0 Bandit issues · Ready for Jury Q&amp;A</p>
@@ -490,7 +465,7 @@
   </main>
   <div id="notesDrawer" class="notes-drawer" hidden></div>
   <footer class="controls">
-    <div>SIGNOVA · 60-Min Technical Jury Defense (Press <strong>← / →</strong> to navigate, <strong>N</strong> for Speaker Notes)</div>
+    <div>SIGNOVA · Technical Jury Defense (Press <strong>← / →</strong> to navigate, <strong>N</strong> for Speaker Notes)</div>
     <div style="display:flex; gap:10px; align-items:center;">
       <button id="toggleNotesBtn">Notes (N)</button>
       <button id="prevBtn">← Prev</button>

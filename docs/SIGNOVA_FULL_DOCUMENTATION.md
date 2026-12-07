@@ -45,12 +45,12 @@ Deaf and Hard-of-Hearing (DHH) individuals in Egypt and the broader Arab region 
 
 | Member | Role | Core Ownership & Deliverables |
 | :--- | :--- | :--- |
-| **Mohammed Wael** | **Team Lead & Computer Vision (CV)** | Overall architecture coordination, CV landmark extraction & streaming pipeline (`cv_interface.py`), ROI/motion-energy buffering, and end-to-end demo integration |
+| **Mohammed Wael** | **Team Lead & Natural Language Processing (NLP)** | Overall architecture coordination, bidirectional Sign-to-Text & Text-to-Sign engines, Arabic normalization, `SignGrammarOrderer`, grounding/safety validators, and FastAPI NLP routes (`backend/app/nlp/`) |
 | **Mohamed Tamer** | **Data Engineering & ML** | ArabSign & How2Sign `BiLSTM + CTC` pipeline (`ml/sign_language/`), CI/CD quality gates, repo architecture, and cross-track integration |
 | **Radwa Sayed** | **Data Engineering & ML** | KArSL-502 data curation, verification delta & QC audits (`karsl/data/`), `SignCNN502` / `SignGRU502` baselines, and LOSO v2 experiments |
 | **Logain Mohamed** | **Data Engineering & ML** | WLASL-2000 & WLASL-100 data pipeline, holistic shoulder normalization, Transformer/CNN/GRU training & inference API (`wlasl/ml/`) |
 | **Nouran Ibrahim** | **Data Engineering & ML** | Isharah-500 signer-independent `BiGRU + CTC`, hand-centric feature normalization, SLI + Exact CTC + Temporal TTA experiments (`isharah500/`) |
-| **Roaa Elaaser** | **Natural Language Processing (NLP)** | Bidirectional Sign-to-Text & Text-to-Sign engines, Arabic normalization, `SignGrammarOrderer`, grounding/safety validators, and FastAPI NLP routes (`backend/app/nlp/`) |
+| **Roaa Elaaser** | **Computer Vision (CV)** | CV landmark extraction & streaming pipeline (`cv_interface.py`), ROI/motion-energy buffering, and end-to-end demo integration |
 
 ---
 

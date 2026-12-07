@@ -135,10 +135,10 @@ def build_docx() -> Path:
             "Primary / Secondary Pairs",
             "ESL ↔ ar-EG  |  ASL ↔ en  |  ArSL (Research Isolated, ADR-001)",
         ),
-        ("Team Lead & CV", "Mohammed Wael"),
+        ("Team Lead & NLP", "Mohammed Wael"),
         (
             "Engineering Team",
-            "Mohamed Tamer, Radwa Sayed, Logain Mohamed, Nouran Ibrahim (Data/ML) · Roaa Elaaser (NLP)",
+            "Mohamed Tamer, Radwa Sayed, Logain Mohamed, Nouran Ibrahim (Data/ML) · Roaa Elaaser (CV)",
         ),
     ]
     for r_idx, (k, v) in enumerate(meta_rows):

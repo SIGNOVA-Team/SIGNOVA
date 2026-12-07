@@ -1,4 +1,4 @@
-"""Generate SIGNOVA's 60-minute dark-theme technical presentation (.pptx + interactive .html)."""
+"""Generate SIGNOVA's dark-theme technical presentation (.pptx + interactive .html)."""
 
 from __future__ import annotations
 
@@ -18,21 +18,18 @@ LOGO_PATH = ROOT / "docs" / "assets" / "signova_logo.jpg"
 SLIDES = [
     {
         "section": "Cover",
-        "time": "00:00",
         "title": "SIGNOVA",
         "subtitle": "Multimodal Bidirectional Sign Language & Assistive Communication Platform",
         "bullets": [
-            "60-Minute Technical Jury Defense (6 Members × 10 Minutes)",
-            "Mohammed Wael (Team Lead & CV) · Mohamed Tamer · Radwa Sayed · Logain Mohamed · Nouran Ibrahim (Data/ML) · Roaa Elaaser (NLP)",
+            "Mohammed Wael (Team Lead & NLP) · Mohamed Tamer · Radwa Sayed · Logain Mohamed · Nouran Ibrahim (Data/ML) · Roaa Elaaser (CV)",
             "Primary Mission: Egyptian Sign Language (ESL) ↔ ar-EG  |  Secondary: ASL ↔ en  |  Research: ArSL (ADR-001)",
         ],
-        "notes": "Welcome the technical jury. Introduce SIGNOVA's mission and outline the 60-minute structure (10 minutes per team member).",
+        "notes": "Welcome the technical jury. Introduce SIGNOVA's mission and outline the presentation structure across all team tracks.",
         "is_cover": True,
     },
-    # --- Part 1: Mohammed Wael (00:00 - 10:00) ---
+    # --- Part 1: Mohammed Wael ---
     {
-        "section": "Part 1 · Mohammed Wael (Team Lead & CV)",
-        "time": "00:00 – 02:30",
+        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
         "title": "Problem Statement & Egypt-First Mission",
         "subtitle": "Closing the visual-spoken communication gap with linguistic rigor",
         "bullets": [
@@ -41,11 +38,10 @@ SLIDES = [
             "Most existing tools target ASL only and ignore Arabic Sign Language (ArSL) and Egyptian Sign Language (ESL).",
             "SIGNOVA enforces an Egypt-First mission while strictly isolating ArSL research datasets from ESL production routes (ADR-001).",
         ],
-        "notes": "Mohammed Wael (00:00-02:30): Frame the real-world problem, why ESL/ArSL differs from spoken Arabic, and why ADR-001 prevents silent linguistic corruption.",
+        "notes": "Roaa Elaaser: Frame the real-world problem, why ESL/ArSL differs from spoken Arabic, and why ADR-001 prevents silent linguistic corruption.",
     },
     {
-        "section": "Part 1 · Mohammed Wael (Team Lead & CV)",
-        "time": "02:30 – 05:00",
+        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
         "title": "End-to-End System Architecture",
         "subtitle": "Decoupled 5-layer pipeline from camera frames to speech & avatar IR",
         "bullets": [
@@ -58,8 +54,7 @@ SLIDES = [
         "notes": "Walk through the 5 architectural layers and highlight strict separation between heavy ML/CV and lightweight FastAPI backend.",
     },
     {
-        "section": "Part 1 · Mohammed Wael (Team Lead & CV)",
-        "time": "05:00 – 07:30",
+        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
         "title": "Computer Vision & Streaming Pipeline",
         "subtitle": "Real-time sliding windows, motion-energy gating & ROI normalization",
         "bullets": [
@@ -71,8 +66,7 @@ SLIDES = [
         "notes": "Explain how CV avoids redundant inference on static hands via motion energy and enforces consistent landmark layouts per model.",
     },
     {
-        "section": "Part 1 · Mohammed Wael (Team Lead & CV)",
-        "time": "07:30 – 10:00",
+        "section": "Part 1 · Roaa Elaaser (Computer Vision)",
         "title": "Full-Stack Web App & Recorded Demo Flow",
         "subtitle": "FastAPI-served dark UI (/app/) with Browser Web Speech TTS",
         "bullets": [
@@ -81,12 +75,11 @@ SLIDES = [
             "Text-to-Sign Studio: Live calls to /api/v1/nlp/normalize, /analyze, and /text-to-sign with AvatarPayload inspection.",
             "Recorded Demo Script (3-4 min): Session creation -> Camera/ROI -> ArabSign ArSL + Browser TTS -> KArSL uncertain gate -> Text-to-Sign.",
         ],
-        "notes": "Present the recorded demo walkthrough and hand off to Mohamed Tamer at 10:00.",
+        "notes": "Present the recorded demo walkthrough and hand off to Mohamed Tamer.",
     },
-    # --- Part 2: Mohamed Tamer (10:00 - 20:00) ---
+    # --- Part 2: Mohamed Tamer ---
     {
         "section": "Part 2 · Mohamed Tamer (Data & ML)",
-        "time": "10:00 – 12:30",
         "title": "ADR-001 Governance & Zero-Leakage Data",
         "subtitle": "Linguistic separation and cloud-first metadata manifests",
         "bullets": [
@@ -95,11 +88,10 @@ SLIDES = [
             "Zero Video Bloat in Git: Large raw .mp4/.7z/.npy files stay external; Git tracks canonical CSV manifests and checksums.",
             "ArabSign Signer-Independent Split: Train S01–04 (6,323), Val S05 (1,500), Test S06 (1,512) — 0.00% signer leakage.",
         ],
-        "notes": "Mohamed Tamer (10:00-12:30): Explain ADR-001 and how signer-independent splits prevent overfitting to signer appearance.",
+        "notes": "Mohamed Tamer: Explain ADR-001 and how signer-independent splits prevent overfitting to signer appearance.",
     },
     {
         "section": "Part 2 · Mohamed Tamer (Data & ML)",
-        "time": "12:30 – 15:00",
         "title": "Continuous Sign Recognition: BiLSTM + CTC",
         "subtitle": "Sequence modeling without frame-level gloss alignment (ml/sign_language/)",
         "bullets": [
@@ -112,7 +104,6 @@ SLIDES = [
     },
     {
         "section": "Part 2 · Mohamed Tamer (Data & ML)",
-        "time": "15:00 – 17:30",
         "title": "ArabSign & How2Sign Training Results",
         "subtitle": "Empirical runs on RTX 5060 (PyTorch 2.11+cu128) & inference API",
         "bullets": [
@@ -125,7 +116,6 @@ SLIDES = [
     },
     {
         "section": "Part 2 · Mohamed Tamer (Data & ML)",
-        "time": "17:30 – 20:00",
         "title": "CI/CD, Quality Gates & Unified Test Suite",
         "subtitle": "5 automated GitHub Actions gates protecting main on every push",
         "bullets": [
@@ -136,10 +126,9 @@ SLIDES = [
         ],
         "notes": "Highlight engineering discipline: CI/CD catches dependency, formatting, and ADR-001 regressions before merge. Hand off to Radwa Sayed.",
     },
-    # --- Part 3: Radwa Sayed (20:00 - 30:00) ---
+    # --- Part 3: Radwa Sayed ---
     {
         "section": "Part 3 · Radwa Sayed (Data & ML · KArSL-502)",
-        "time": "20:00 – 22:30",
         "title": "KArSL-502 Data Curation & Verification Audits",
         "subtitle": "75,515 source entries across 502 isolated Arabic sign classes",
         "bullets": [
@@ -148,11 +137,10 @@ SLIDES = [
             "Strict Leakage Guard: Classes 27 & 28 raw duplicates and prior exposed paths documented and excluded from frozen v1 test protocol.",
             "Portable Keypoint Pipeline: SHA-256 verified preprocessing (pose_v1_32x50_xy_visibility_shoulder_conf05) -> (32, 150) features.",
         ],
-        "notes": "Radwa Sayed (20:00-22:30): Detail KArSL-502 scale, QC registers, and verification delta audits.",
+        "notes": "Radwa Sayed: Detail KArSL-502 scale, QC registers, and verification delta audits.",
     },
     {
         "section": "Part 3 · Radwa Sayed (Data & ML · KArSL-502)",
-        "time": "22:30 – 25:00",
         "title": "Frozen v1 Baselines: SignCNN502 & SignGRU502",
         "subtitle": "Reproducible checkpoints with temperature calibration",
         "bullets": [
@@ -165,7 +153,6 @@ SLIDES = [
     },
     {
         "section": "Part 3 · Radwa Sayed (Data & ML · KArSL-502)",
-        "time": "25:00 – 27:30",
         "title": "Safety Policy & Provisional Research Contract",
         "subtitle": "Honest uncertainty handling for Backend/NLP integration",
         "bullets": [
@@ -178,7 +165,6 @@ SLIDES = [
     },
     {
         "section": "Part 3 · Radwa Sayed (Data & ML · KArSL-502)",
-        "time": "27:30 – 30:00",
         "title": "KArSL-502 v2 LOSO Accuracy Improvement",
         "subtitle": "Hand-velocity feature expansion boosts mean Top-1 to 73.24%",
         "bullets": [
@@ -190,10 +176,9 @@ SLIDES = [
         ],
         "notes": "Highlight the massive +34.5% validation Top-1 jump in v2 LOSO and hand off to Logain Mohamed.",
     },
-    # --- Part 4: Logain Mohamed (30:00 - 40:00) ---
+    # --- Part 4: Logain Mohamed ---
     {
         "section": "Part 4 · Logain Mohamed (Data & ML · WLASL)",
-        "time": "30:00 – 32:30",
         "title": "WLASL-2000 Pipeline & Holistic Preprocessing",
         "subtitle": "Isolated ASL benchmark across 1,999 active word classes",
         "bullets": [
@@ -202,11 +187,10 @@ SLIDES = [
             "Holistic Keypoints (T, 258): 33 pose (x,y,z,vis) = 132 + left hand (63) + right hand (63); 126-D hand-only is insufficient.",
             "Normalization: Rest-frame trimming, shoulder-width scaling, missing-hand zeroing & resampling to max_len=80.",
         ],
-        "notes": "Logain Mohamed (30:00-32:30): Explain WLASL data filtering and why body landmarks (shoulders/elbows/nose) are essential for normalization.",
+        "notes": "Logain Mohamed: Explain WLASL data filtering and why body landmarks (shoulders/elbows/nose) are essential for normalization.",
     },
     {
         "section": "Part 4 · Logain Mohamed (Data & ML · WLASL)",
-        "time": "32:30 – 35:00",
         "title": "Architecture Comparison: Transformer vs. CNN vs. GRU",
         "subtitle": "Multi-seed ablation across WLASL-100 and WLASL-2000",
         "bullets": [
@@ -219,7 +203,6 @@ SLIDES = [
     },
     {
         "section": "Part 4 · Logain Mohamed (Data & ML · WLASL)",
-        "time": "35:00 – 37:30",
         "title": "WLASL-2000 Final Test & Source-Domain Analysis",
         "subtitle": "Evaluating generalization across heterogeneous video sources",
         "bullets": [
@@ -232,7 +215,6 @@ SLIDES = [
     },
     {
         "section": "Part 4 · Logain Mohamed (Data & ML · WLASL)",
-        "time": "37:30 – 40:00",
         "title": "WLASL Inference API, Parity & Limitations",
         "subtitle": "36 automated unit tests enforcing training/serving parity",
         "bullets": [
@@ -243,10 +225,9 @@ SLIDES = [
         ],
         "notes": "Explain training-serving parity tests and hand off to Nouran Ibrahim.",
     },
-    # --- Part 5: Nouran Ibrahim (40:00 - 50:00) ---
+    # --- Part 5: Nouran Ibrahim ---
     {
         "section": "Part 5 · Nouran Ibrahim (Data & ML · Isharah-500)",
-        "time": "40:00 – 42:30",
         "title": "Isharah-500: Signer-Independent Continuous ArSL",
         "subtitle": "7,500 samples across 15 signers & 490+ continuous sentences",
         "bullets": [
@@ -255,11 +236,10 @@ SLIDES = [
             "Strict Test Isolation: Pre-flight checks verify train/dev pipelines never touch SI test metadata during tuning.",
             "Blank Calibration & Error Analysis: Dedicated edit-operation alignment & blank-logit offset calibration tools.",
         ],
-        "notes": "Nouran Ibrahim (40:00-42:30): Introduce Isharah-500's signer-independent challenge and strict test isolation.",
+        "notes": "Nouran Ibrahim: Introduce Isharah-500's signer-independent challenge and strict test isolation.",
     },
     {
         "section": "Part 5 · Nouran Ibrahim (Data & ML · Isharah-500)",
-        "time": "42:30 – 45:00",
         "title": "Hand-Centric Features & BiGRU-CTC Baseline",
         "subtitle": "Establishing the baseline and diagnosing failure modes",
         "bullets": [
@@ -272,7 +252,6 @@ SLIDES = [
     },
     {
         "section": "Part 5 · Nouran Ibrahim (Data & ML · Isharah-500)",
-        "time": "45:00 – 47:30",
         "title": "SLI Phone V1 + Exact CTC + Temporal TTA",
         "subtitle": "Iterative progression from 4.10% to 67.50% Exact Match",
         "bullets": [
@@ -285,7 +264,6 @@ SLIDES = [
     },
     {
         "section": "Part 5 · Nouran Ibrahim (Data & ML · Isharah-500)",
-        "time": "47:30 – 50:00",
         "title": "Final Test Results & Production Handoff",
         "subtitle": "isharah500/sli_recognition/ package & optimization roadmap",
         "bullets": [
@@ -294,12 +272,11 @@ SLIDES = [
             "Deliverable Package (isharah500/sli_recognition/): signova_recognizer.py, ctc_decoder.py, feats.py, holistic_extractor.py.",
             "Limitations & Roadmap: Known-sentence constraint & 24.86 s/sample prototype latency -> next step: ONNX/TensorRT streaming.",
         ],
-        "notes": "Present the final 67.50% Exact Match result honestly with its prototype latency limitation. Hand off to Roaa Elaaser.",
+        "notes": "Present the final 67.50% Exact Match result honestly with its prototype latency limitation. Hand off to Mohammed Wael.",
     },
-    # --- Part 6: Roaa Elaaser (50:00 - 60:00) ---
+    # --- Part 6: Roaa Elaaser ---
     {
-        "section": "Part 6 · Roaa Elaaser (NLP & Backend)",
-        "time": "50:00 – 52:30",
+        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
         "title": "FastAPI Backend & Bidirectional NLP Core",
         "subtitle": "Production-isolated service layer (backend/app/)",
         "bullets": [
@@ -308,11 +285,10 @@ SLIDES = [
             "CV Boundary Service (cv_boundary/ & cv_adapter.py): Rejects raw tensors; enforces CanonicalCVPredictionInput & confidence bounds.",
             "TrackManager Isolation: Blocks ArSL research sessions from production ESL routes unless explicitly flagged.",
         ],
-        "notes": "Roaa Elaaser (50:00-52:30): Explain why isolating the FastAPI backend from ML dependencies enables clean deployment and strict security.",
+        "notes": "Mohammed Wael: Explain why isolating the FastAPI backend from ML dependencies enables clean deployment and strict security.",
     },
     {
-        "section": "Part 6 · Roaa Elaaser (NLP & Backend)",
-        "time": "52:30 – 55:00",
+        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
         "title": "Sign-to-Text Grounding & Arabic NLP",
         "subtitle": "Zero-hallucination translation & conservative Arabic normalization",
         "bullets": [
@@ -324,8 +300,7 @@ SLIDES = [
         "notes": "Explain fail-closed semantic grounding and why Arabic normalization must not destroy letter distinctions.",
     },
     {
-        "section": "Part 6 · Roaa Elaaser (NLP & Backend)",
-        "time": "55:00 – 57:30",
+        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
         "title": "Text-to-Sign Grammar & Safety Contracts",
         "subtitle": "SignGrammarOrderer, AvatarPayload IR & TTSHandoffPayload",
         "bullets": [
@@ -337,8 +312,7 @@ SLIDES = [
         "notes": "Highlight bidirectional capability (Text-to-Sign grammar reordering) and strict Avatar/TTS safety contracts.",
     },
     {
-        "section": "Part 6 · Roaa Elaaser (NLP & Backend)",
-        "time": "57:30 – 60:00",
+        "section": "Part 6 · Mohammed Wael (Team Lead & NLP)",
         "title": "Verification, Blockers & Live Q&A",
         "subtitle": "74 Backend/NLP tests (0.60s) · 0 Bandit issues · Ready for Jury Q&A",
         "bullets": [
@@ -441,7 +415,7 @@ def build_pptx() -> Path:
             )
             mtf = meta_box.text_frame
             mp = mtf.paragraphs[0]
-            mp.text = f"{s['section']}   |   {s['time']}"
+            mp.text = s["section"]
             mp.font.size = Pt(12)
             mp.font.bold = True
             mp.font.color.rgb = cyan
@@ -522,7 +496,6 @@ def build_html() -> Path:
               {cover_img}
               <div class="slide-meta">
                 <span class="pill-section">{html.escape(s["section"])}</span>
-                <span class="pill-time">{html.escape(s["time"])}</span>
               </div>
               <h1>{html.escape(s["title"])}</h1>
               <p class="subtitle">{html.escape(s["subtitle"])}</p>
@@ -541,7 +514,7 @@ def build_html() -> Path:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGNOVA — 60-Min Technical Jury Presentation</title>
+  <title>SIGNOVA — Technical Jury Presentation</title>
   <style>
     :root {{
       --bg: #070b14;
@@ -628,7 +601,7 @@ def build_html() -> Path:
   </main>
   <div id="notesDrawer" class="notes-drawer" hidden></div>
   <footer class="controls">
-    <div>SIGNOVA · 60-Min Technical Jury Defense (Press <strong>← / →</strong> to navigate, <strong>N</strong> for Speaker Notes)</div>
+    <div>SIGNOVA · Technical Jury Defense (Press <strong>← / →</strong> to navigate, <strong>N</strong> for Speaker Notes)</div>
     <div style="display:flex; gap:10px; align-items:center;">
       <button id="toggleNotesBtn">Notes (N)</button>
       <button id="prevBtn">← Prev</button>
